@@ -1,0 +1,8 @@
+{
+  "name": "software-factory",
+  "version": "0.1.0",
+  "description": "A guided software factory: brainstorm, spec, plan, TDD build, review and ship.",
+  "author": {
+    "name": "maayan amitai"
+  }
+}
