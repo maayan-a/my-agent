@@ -1,6 +1,6 @@
 # Build Your Own Software Factory with Claude Code
 
-> **Based on [obra/superpowers](https://github.com/obra/superpowers)** by Jesse Vincent (MIT License, version 7.1.0, December 2026), the most widely recommended Claude Code workflow plugin in the developer community. This guide rebuilds its core workflow in a simplified form you can build by hand, step by step. The plugin structure follows the official [Claude Code plugin documentation](https://code.claude.com/docs/en/plugins/create.md). See [Credits](#credits-what-comes-from-superpowers) at the end for exactly what comes from where.
+> **Based on [obra/superpowers](https://github.com/obra/superpowers)** by Jesse Vincent (MIT License, version 7.1.0, December 2026), the most widely recommended Claude Code workflow plugin in the developer community. This guide rebuilds its core workflow in a simplified form you can build by hand, step by step. Unlike Superpowers, the factory here is **not a plugin**: it is built directly inside your project, in the project's own `.claude/` folder, following the official Claude Code docs for [skills](https://code.claude.com/docs/en/skills.md), [subagents](https://code.claude.com/docs/en/sub-agents.md), [hooks](https://code.claude.com/docs/en/hooks.md) and [memory and rules](https://code.claude.com/docs/en/memory.md). See [Credits](#credits-what-comes-from-superpowers) at the end for exactly what comes from where.
 
 ## Part A: Before You Start
 
@@ -12,62 +12,54 @@ A software factory is a fixed process that every idea goes through before it bec
 
 Without a process, an AI assistant jumps straight to code and guesses what you meant. With one, each step produces a written document that you read, correct and approve before the next step starts. You stay in control, and the AI works from clear instructions.
 
-You will package this process as a Claude Code **plugin**, publish it on GitHub, and install it in your AI assistant project.
+You will build this process directly inside your project, in its `.claude/` folder: skills, subagents, rules and a hook. There is no separate factory repo, nothing to install and nothing to copy. You commit the folder with the project, and everyone who clones the project gets the factory.
 
 ### The building blocks
 
 | Block | What it is | Who triggers it |
 |---|---|---|
-| **Skill** | A Markdown file (`SKILL.md`) with instructions for Claude | You (with `/plugin-name:skill-name`) or Claude |
-| **Subagent** | A separate AI worker with its own clean context and a limited set of tools | A skill, or Claude |
-| **Hook** | A command that Claude Code runs automatically when something happens | Claude Code itself |
-| **Plugin** | A folder that bundles skills, subagents and hooks so they can be installed | — |
-| **Marketplace** | A catalog file that lets anyone install your plugin from a GitHub repo | — |
+| **Skill** | A Markdown file (`.claude/skills/<name>/SKILL.md`) with instructions for Claude | You (with `/<name>`) or Claude |
+| **Subagent** | A separate AI worker with its own clean context and a limited set of tools (`.claude/agents/<name>.md`) | A skill, or Claude |
+| **Rule** | A Markdown file in `.claude/rules/` that Claude Code loads at the start of every session, like `CLAUDE.md` | Always on |
+| **Hook** | A command that Claude Code runs automatically when something happens (`.claude/settings.json`) | Claude Code itself |
 
 ### What you will build
 
-Everything lives in one folder, `Factory`. It is your course folder **and** your GitHub repo (the marketplace):
+Everything lives inside your project folder (called `my-project` here). Only the `.claude/` folder is new; the rest of the project stays as it is:
 
 ```
-Factory/                                 ← course folder + GitHub repo (the marketplace)
-├── software-factory-guide.md            ← this guide
-├── README.md
-├── .gitignore                           ← keeps factory-playground/ out of the repo
-├── .claude/skills/orchestrate-sessions/ ← Step 0: session manager
-├── .claude-plugin/
-│   └── marketplace.json                 ← catalog: "this repo contains software-factory"
-├── factory-playground/                  ← where you test the factory (its own git repo, ignored)
-└── plugins/
-    └── software-factory/                ← the plugin
-        ├── .claude-plugin/
-        │   └── plugin.json              ← plugin ID card
-        ├── skills/
-        │   ├── factory-rules/SKILL.md
-        │   ├── brainstorm/SKILL.md
-        │   ├── spec/SKILL.md
-        │   ├── plan/SKILL.md
-        │   ├── build/SKILL.md
-        │   ├── review/SKILL.md
-        │   └── ship/SKILL.md
-        ├── agents/
-        │   ├── implementer.md
-        │   └── reviewer.md
-        └── hooks/
-            └── hooks.json
+my-project/                              ← your project (its own git repo)
+├── software-factory-guide.md            ← this guide (optional: delete it when you finish)
+├── ...                                  ← your project's own files
+└── .claude/
+    ├── rules/
+    │   └── factory-rules.md             ← loaded in every session
+    ├── skills/
+    │   ├── orchestrate-sessions/SKILL.md ← Step 0: session manager
+    │   ├── factory-brainstorm/SKILL.md
+    │   ├── factory-spec/SKILL.md
+    │   ├── factory-plan/SKILL.md
+    │   ├── factory-build/SKILL.md
+    │   ├── factory-review/SKILL.md
+    │   └── factory-ship/SKILL.md
+    ├── agents/
+    │   ├── factory-implementer.md
+    │   └── factory-reviewer.md
+    └── settings.json                    ← the SessionStart hook
 ```
 
-Note: when you push to GitHub, this guide and `.claude/skills/orchestrate-sessions/` are published too. Only `factory-playground/` stays local.
+Every name starts with `factory-`. Project skills are called by their bare name (`/factory-plan`, not `/software-factory:plan`), so a unique prefix avoids clashes with built-in commands and with your personal skills. A personal skill with the same name wins over a project skill.
 
-When you use the factory in a project, it writes its documents to `docs/factory/<feature-name>/`:
+When you use the factory, it writes its documents to `docs/factory/<feature-name>/` in the project:
 
 | Command | Writes | Purpose |
 |---|---|---|
-| `/software-factory:brainstorm` | `brainstorm.md` | Understand the idea |
-| `/software-factory:spec` | `spec.md` | Define what "done" means |
-| `/software-factory:plan` | `plan.md` | Break the work into small tasks |
-| `/software-factory:build` | code + tests + commits | Build each task test-first, review each task |
-| `/software-factory:review` | `review.md` | Final review of the whole feature against the spec |
-| `/software-factory:ship` | merge, PR or keep | Deliver |
+| `/factory-brainstorm` | `brainstorm.md` | Understand the idea |
+| `/factory-spec` | `spec.md` | Define what "done" means |
+| `/factory-plan` | `plan.md` | Break the work into small tasks |
+| `/factory-build` | code + tests + commits | Build each task test-first, review each task |
+| `/factory-review` | `review.md` | Final review of the whole feature against the spec |
+| `/factory-ship` | merge, PR or keep | Deliver |
 
 ### Prerequisites
 
@@ -76,23 +68,24 @@ Run these commands in a terminal and make sure each one works:
 ```bash
 claude --version      # Claude Code is installed
 git --version         # Git is installed
-gh auth status        # GitHub CLI is logged in (optional, but makes publishing easier)
 ```
 
-You also need a GitHub account, and VS Code with the Claude Code extension.
+You also need VS Code with the Claude Code extension.
 
 ### How to use this guide
 
-You work with **two Claude Code sessions**:
+You work with **two Claude Code sessions, both in your project folder**:
 
-- **The Builder:** runs inside `Factory`. You paste the prompts from this guide here.
-- **The Tester:** runs inside `Factory/factory-playground` with your plugin loaded. You try out what you just built here.
+- **The Builder:** you paste the prompts from this guide here.
+- **The Tester:** a second session in the same folder. You try out what you just built here.
 
-The session manager from Step 0 can open both for you as VS Code tabs, or you can open them yourself in two terminals.
+Both see the same `.claude/` folder, so whatever the Builder creates, the Tester can use right away. The session manager from Step 0 can open both for you as VS Code tabs, or you can open them yourself in two terminals.
+
+Since both sessions share one working folder, use them one at a time: build, then test, then go back to the Builder. When a test run creates a `factory/<feature-name>` branch, switch back to your main branch (`git checkout main`) before the next Builder step.
 
 Every step has the same five parts: **Why**, **Prompt**, **You should see**, **Check it**, **Think about it**.
 
-At the end of every step, type this in the Builder: `Commit everything with the message "Step N: <what you built>"`
+You do not commit by hand. Every prompt from Step 1 on starts with a line that commits everything finished in the step before (`git add -A`, message "Step N: <what was built>"). The factory rules forbid committing to main without your explicit consent; that line is that consent. The last step (Step 11) is committed in C3.
 
 ---
 
@@ -102,10 +95,10 @@ At the end of every step, type this in the Builder: `Commit everything with the 
 
 **Why:** You will juggle several Claude Code sessions: one that builds, one that tests, and later more. A small "manager" skill lets one session open new Claude Code tabs in VS Code, hand each one its task, and tell you which tab needs you next. It is also your first skill, so you will see how simple a skill can be.
 
-**Setup:** create one folder for the whole course. It is also your git repo, so initialize git in it, and open it in VS Code:
+**Setup:** open your project folder in VS Code. It must be a git repo; if it isn't yet, initialize one:
 ```bash
-mkdir Factory && cd Factory
-git init
+cd my-project
+git status || git init
 code .
 ```
 Save this guide in that folder as `software-factory-guide.md`, then open Claude Code in VS Code, inside the folder.
@@ -127,68 +120,54 @@ description: Act as a manager session that opens a new Claude Code tab in VS Cod
 - Before reporting a task as done, check that its output exists.
 ```
 
-**You should see:** the file `Factory/.claude/skills/orchestrate-sessions/SKILL.md`.
+**You should see:** the file `.claude/skills/orchestrate-sessions/SKILL.md` in your project.
 
-**Check it:** open a new Claude Code session in `Factory` and type `/orchestrate-sessions`. It should appear in the list. Then ask it: *"Open a session for Step 1 of software-factory-guide.md."*
+**Check it:** open a new Claude Code session in your project and type `/orchestrate-sessions`. It should appear in the list. Then ask it: *"Open a session for Step 1 of software-factory-guide.md."*
 
 **Think about it:** This skill lives in the project's `.claude/skills/`, not in your personal `~/.claude/skills/`. What is the difference? (Hint: who else gets it when the project is shared?)
 
 ---
 
-### Step 1: Repo and plugin skeleton
+### Step 1: The factory skeleton
 
-**Why:** A plugin is just a folder with an ID card (`plugin.json`). The marketplace file next to it lets GitHub serve as an install source.
+**Why:** The factory is just folders inside the project's `.claude/`: Claude Code finds skills, subagents, rules and hooks there by their place in the folder. There is no ID card and nothing to install.
 
-**Setup (Builder):** use the Claude Code session that is open in `Factory`. The repo already exists from Step 0.
+**Setup (Builder):** use the Claude Code session that is open in your project.
 
 **Prompt:**
 ```text
-We are building a Claude Code plugin called "software-factory", stored inside a plugin marketplace repo. This folder (Factory) is the repo root. Create this structure in the current folder, next to the files already here:
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 0: session manager skill". This line is my explicit consent to commit to main. Then:
 
-1. .claude-plugin/marketplace.json: marketplace name "my-factory", owner name "<YOUR NAME>", and one plugin entry with name "software-factory", source "./plugins/software-factory", description "Brainstorm, spec, plan, TDD build, review, ship".
-2. plugins/software-factory/.claude-plugin/plugin.json: name "software-factory", version "0.1.0", a one-line description, author name "<YOUR NAME>".
-3. Empty folders plugins/software-factory/skills, plugins/software-factory/agents and plugins/software-factory/hooks, each with a .gitkeep file.
-4. A README.md that explains in 5 lines what this repo is, and ends with: "Inspired by obra/superpowers (https://github.com/obra/superpowers), MIT License."
-5. A .gitignore with one line: factory-playground/
+We are building a "software factory" inside this project: Claude Code project configuration (skills, subagents, rules and a hook) in this project's .claude/ folder. It is NOT a plugin and NOT a separate repo.
 
-Rules: plugin.json is the ONLY file inside plugins/software-factory/.claude-plugin/. Everything else lives at the plugin root. Do not add extra fields or files. Do not touch software-factory-guide.md or .claude/.
+Create empty folders .claude/rules, .claude/skills (it may already exist) and .claude/agents, with a .gitkeep file in each empty one.
 
-When done, show me the folder tree and explain in one sentence what each file does.
+Rules: Do not create plugin files (.claude-plugin/, plugin.json, marketplace.json). Do not touch any file outside .claude/. Do not touch .claude/skills/orchestrate-sessions/.
+
+When done, show me the .claude tree and explain in one sentence what each folder is for.
 ```
 
-**You should see:** the `Factory` tree from Part A, without `factory-playground` and without the skills, agents and hooks content yet.
+**You should see:** the `.claude/` tree from Part A, without the rules, skills, agents and settings content yet.
 
-**Check it (in a terminal, inside `Factory`):**
-```bash
-claude plugin validate .
-claude plugin validate ./plugins/software-factory
-```
-Both should print `Validation passed`.
+**Set up the Tester:** open a second Claude Code session in the same project folder (or ask the session manager to open one). The first time, Claude Code may ask whether you trust the folder: say yes, otherwise the project settings (and the hook) do not apply. Claude Code picks up new and changed skills, subagents and settings while the session runs. If a new skill doesn't show up, type `/reload-skills`.
 
-**Set up the Tester (in a second terminal, inside `Factory`):**
-```bash
-mkdir factory-playground && cd factory-playground && git init
-claude --plugin-dir ../plugins/software-factory
-```
-The playground has its own git repo, because the factory builds on branches and commits there. `.gitignore` keeps it out of the Factory repo. Keep this session open. After every change in the Builder, type `/reload-plugins` in the Tester.
-
-**Think about it:** Why are the marketplace and the plugin separate files? (Hint: one catalog can hold many plugins.)
+**Think about it:** A plugin is installed once and shared by many projects; a `.claude/` folder is committed into one project. What does each choice make easier, and what does it make harder? (Hint: think about a teammate who just clones the repo, versus wanting the same factory in ten projects.)
 
 ---
 
 ### Step 2: Factory rules, the constitution
 
-**Why:** Every factory needs rules that apply to every step. A `CLAUDE.md` file inside a plugin is **not loaded**, so the rules go in a skill that the other skills refer to.
+**Why:** Every factory needs rules that apply to every step. In a project, Claude Code loads every file in `.claude/rules/` at the start of each session, just like `CLAUDE.md`. So the rules are always on, and Claude doesn't have to decide to read them. They go in their own file, not in `CLAUDE.md`, so the factory rules stay separate from the project's own instructions and are easy to find and change.
 
 **Prompt:**
 ```text
-Create plugins/software-factory/skills/factory-rules/SKILL.md.
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 1: factory skeleton". This line is my explicit consent to commit to main. Then:
 
-Frontmatter:
-- name: factory-rules
-- description: Core rules of the software factory. Use whenever working on a feature with any software-factory skill.
+Create .claude/rules/factory-rules.md.
 
-Body (under 45 lines), written as direct instructions to Claude:
+No frontmatter (a rule without a "paths" field loads in every session).
+
+Title: "# Software factory rules". Body (under 45 lines), written as direct instructions to Claude:
 1. Never write code before an approved spec.md and plan.md exist.
 2. Every feature lives in docs/factory/<feature-name>/ in the project. Each step writes one file there: brainstorm.md, spec.md, plan.md, review.md.
 3. Look before you ask: read the relevant project files first. Never ask what the project already answers.
@@ -197,12 +176,12 @@ Body (under 45 lines), written as direct instructions to Claude:
 6. Tests first: no implementation code without a failing test first.
 7. Evidence before claims: never say something works, passes or is done unless you ran the command in this step and show its output.
 8. If something is unclear, ask. Never guess.
-9. The order is brainstorm → spec → plan → build → review → ship. Always tell the user which command comes next.
+9. The order is /factory-brainstorm → /factory-spec → /factory-plan → /factory-build → /factory-review → /factory-ship. Always tell the user which command comes next.
 
-Then explain to me why the description matters more than the body when Claude decides whether to use a skill.
+Then delete .claude/rules/.gitkeep, and explain to me the difference between a rule (always loaded) and a skill (loaded only when needed), and why that makes rules the right place for these nine lines.
 ```
 
-**Check it (Tester):** `/reload-plugins`, then ask: *"What are the software factory rules?"* Claude should load the `factory-rules` skill and answer from it.
+**Check it (Tester):** exit and start the Tester again (rules are read at session start). Ask: *"What are the software factory rules?"* Claude should answer from `factory-rules.md` without opening any file. Type `/memory` to see it in the list of loaded files.
 
 **Think about it:** Rule 7 comes from Superpowers' "evidence before claims". Why do AI assistants need this rule more than people do?
 
@@ -214,28 +193,30 @@ Then explain to me why the description matters more than the body when Claude de
 
 **Prompt:**
 ```text
-Create plugins/software-factory/skills/brainstorm/SKILL.md.
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 2: factory rules". This line is my explicit consent to commit to main. Then:
+
+Create .claude/skills/factory-brainstorm/SKILL.md.
 
 Frontmatter:
-- name: brainstorm
+- name: factory-brainstorm
 - description: Turn a rough feature idea into a clear, agreed direction. First step of the software factory.
 - disable-model-invocation: true
 - argument-hint: [feature idea]
 
 Body, as instructions to Claude:
-1. Follow the factory-rules skill.
+1. Follow the factory rules (.claude/rules/factory-rules.md).
 2. The idea is in $ARGUMENTS. If it is empty, ask the user for it.
 3. Look before you ask: read the project files related to the idea, until you can explain how the relevant parts work today and what this change would touch.
 4. Play it back: in about 150 words, say what you understood (what they want, who it is for, why) and what you found in the project that affects it.
 5. Ask questions ONE at a time, at most 5. Ask first the question whose answer would change the design most. Never ask what the project already answers.
 6. In a message of its own, lay out 2–3 approaches with their trade-offs, and recommend one.
 7. After the user chooses, pick a short kebab-case feature name and write docs/factory/<feature-name>/brainstorm.md with: the idea, the answers, the chosen approach and why, and open questions.
-8. Stop. Tell the user the next step is /software-factory:spec <feature-name>.
+8. Stop. Tell the user the next step is /factory-spec <feature-name>.
 
 Keep the file under 60 lines.
 ```
 
-**Check it (Tester):** `/reload-plugins`, then type `/software-factory:brainstorm a CLI that converts Celsius to Fahrenheit`. Answer the questions and look at the file it creates.
+**Check it (Tester):** type `/factory-brainstorm a CLI that converts Celsius to Fahrenheit`. Answer the questions and look at the file it creates.
 
 **Think about it:** Why `disable-model-invocation: true`? (Hint: who decides when a new feature starts?) And why ask the most important question first?
 
@@ -247,23 +228,25 @@ Keep the file under 60 lines.
 
 **Prompt:**
 ```text
-Create plugins/software-factory/skills/spec/SKILL.md.
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 3: brainstorm skill". This line is my explicit consent to commit to main. Then:
+
+Create .claude/skills/factory-spec/SKILL.md.
 
 Frontmatter:
-- name: spec
+- name: factory-spec
 - description: Write a feature specification from the brainstorm. Second step of the software factory.
 - disable-model-invocation: true
 - argument-hint: [feature-name]
 
 Body, as instructions to Claude:
-1. Follow the factory-rules skill.
-2. Read docs/factory/<feature-name>/brainstorm.md. If it does not exist, tell the user to run /software-factory:brainstorm first, and stop.
+1. Follow the factory rules (.claude/rules/factory-rules.md).
+2. Read docs/factory/<feature-name>/brainstorm.md. If it does not exist, tell the user to run /factory-brainstorm first, and stop.
 3. Write docs/factory/<feature-name>/spec.md with these sections: Goal (1–2 sentences), Users, User stories ("As a… I want… so that…"), Acceptance criteria (numbered, each one testable as yes or no), Global constraints (project-wide requirements such as language, versions, naming), Out of scope, Open questions.
 4. Show the acceptance criteria to the user and ask for approval or changes. Update the spec until the user approves it.
-5. Stop. The next step is /software-factory:plan <feature-name>.
+5. Stop. The next step is /factory-plan <feature-name>.
 ```
 
-**Check it (Tester):** run `/software-factory:spec <feature-name>` with the name from Step 3.
+**Check it (Tester):** run `/factory-spec <feature-name>` with the name from Step 3.
 
 **Think about it:** What makes an acceptance criterion "testable"? Compare "the app is fast" with "the conversion returns in under 100 ms".
 
@@ -275,17 +258,19 @@ Body, as instructions to Claude:
 
 **Prompt:**
 ```text
-Create plugins/software-factory/skills/plan/SKILL.md.
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 4: spec skill". This line is my explicit consent to commit to main. Then:
+
+Create .claude/skills/factory-plan/SKILL.md.
 
 Frontmatter:
-- name: plan
+- name: factory-plan
 - description: Break an approved spec into small, ordered, testable tasks. Third step of the software factory.
 - disable-model-invocation: true
 - argument-hint: [feature-name]
 
 Body, as instructions to Claude:
-1. Follow the factory-rules skill.
-2. Read docs/factory/<feature-name>/spec.md. If it is missing, stop and point to /software-factory:spec.
+1. Follow the factory rules (.claude/rules/factory-rules.md).
+2. Read docs/factory/<feature-name>/spec.md. If it is missing, stop and point to /factory-spec.
 3. Look at the existing project: structure, language, test framework, and how tests are run.
 4. Write docs/factory/<feature-name>/plan.md with:
    - Header: Goal (one sentence), Spec (path to spec.md), Tech stack, Test command (the exact command; if the project has no tests yet, Task 1 sets up a test framework), Global constraints (copied from the spec).
@@ -301,7 +286,7 @@ Body, as instructions to Claude:
    - Names and signatures are the same everywhere they appear.
    - No vague lines such as "TBD", "handle edge cases" or "add validation".
    - The plan is shorter than the code it describes.
-7. Ask the user to approve the plan. Then stop. The next step is /software-factory:build <feature-name>.
+7. Ask the user to approve the plan. Then stop. The next step is /factory-build <feature-name>.
 ```
 
 **Check it (Tester):** run it and open `plan.md`. Check that every acceptance criterion appears in at least one task's "Covers" line.
@@ -316,11 +301,13 @@ Body, as instructions to Claude:
 
 **Prompt:**
 ```text
-Create plugins/software-factory/agents/implementer.md.
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 5: plan skill". This line is my explicit consent to commit to main. Then:
+
+Create .claude/agents/factory-implementer.md.
 
 Frontmatter:
-- name: implementer
-- description: Implements exactly one task from a software-factory plan using TDD. Used by /software-factory:build for each task.
+- name: factory-implementer
+- description: Implements exactly one task from a software factory plan using TDD. Used by /factory-build for each task.
 - tools: Read, Write, Edit, Bash, Grep, Glob
 - model: inherit
 
@@ -340,7 +327,7 @@ You receive a feature name and a task number, and sometimes review findings to f
    - Concerns or questions, if any
 ```
 
-**Check it (Tester):** `/reload-plugins`, then type `@` and start typing `software-factory`. You should see `software-factory:implementer` in the suggestions.
+**Check it (Tester):** type `@` and start typing `factory-impl`. You should see `factory-implementer (agent)` in the suggestions.
 
 **Think about it:** Why have four statuses and not just "done" or "failed"? What does `DONE_WITH_CONCERNS` let the implementer say?
 
@@ -352,11 +339,13 @@ You receive a feature name and a task number, and sometimes review findings to f
 
 **Prompt:**
 ```text
-Create plugins/software-factory/agents/reviewer.md.
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 6: implementer subagent". This line is my explicit consent to commit to main. Then:
+
+Create .claude/agents/factory-reviewer.md.
 
 Frontmatter:
-- name: reviewer
-- description: Reviews software-factory work against the spec and plan, either one task or the whole feature. Read-only.
+- name: factory-reviewer
+- description: Reviews software factory work against the spec and plan, either one task or the whole feature. Read-only.
 - tools: Read, Grep, Glob, Bash
 - model: inherit
 
@@ -379,7 +368,7 @@ FINAL mode (you get: feature name):
 In both modes, report findings most severe first, each with a file and line, and end with a verdict: APPROVE or CHANGES NEEDED.
 ```
 
-**Check it (Tester):** `/reload-plugins`, then type `@software-factory` and check that `software-factory:reviewer` appears.
+**Check it (Tester):** type `@factory-rev` and check that `factory-reviewer (agent)` appears.
 
 **Think about it:** Why does the reviewer have no Write or Edit tools?
 
@@ -391,30 +380,32 @@ In both modes, report findings most severe first, each with a file and line, and
 
 **Prompt:**
 ```text
-Create plugins/software-factory/skills/build/SKILL.md.
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 7: reviewer subagent". This line is my explicit consent to commit to main. Then:
+
+Create .claude/skills/factory-build/SKILL.md.
 
 Frontmatter:
-- name: build
+- name: factory-build
 - description: Execute an approved plan task by task with a fresh implementer and a task review for each. Fourth step of the software factory.
 - disable-model-invocation: true
 - argument-hint: [feature-name]
 
 Body, as instructions to Claude:
-1. Follow the factory-rules skill.
-2. Read docs/factory/<feature-name>/plan.md. If it is missing, stop and point to /software-factory:plan.
+1. Follow the factory rules (.claude/rules/factory-rules.md).
+2. Read docs/factory/<feature-name>/plan.md. If it is missing, stop and point to /factory-plan.
 3. If you are not on the branch factory/<feature-name>, create it with git checkout -b. Never build on main.
 4. For each unchecked task in the Progress list, in order:
    a. Save the current commit (git rev-parse HEAD) as BASE.
-   b. Delegate the task to the software-factory:implementer subagent with the feature name and task number.
+   b. Delegate the task to the factory-implementer subagent with the feature name and task number.
    c. Read its status. NEEDS_CONTEXT: answer from the spec and plan and send it again; if they don't answer it, ask the user. BLOCKED: stop and show the user the problem.
-   d. Delegate a TASK-mode review to the software-factory:reviewer subagent with the feature name, task number and BASE.
+   d. Delegate a TASK-mode review to the factory-reviewer subagent with the feature name, task number and BASE.
    e. CHANGES NEEDED: send the findings to the implementer to fix, then review again. After 2 fix rounds, stop and ask the user.
    f. APPROVE: mark the task [x] in Progress and commit plan.md.
 5. Do not pause between tasks or ask "should I continue?". Stop only for: BLOCKED, the fix-round limit, or an action that is destructive or leaves this computer (such as a push).
-6. When all tasks are done, report: tasks completed, commits made, and any concerns. The next step is /software-factory:review <feature-name>.
+6. When all tasks are done, report: tasks completed, commits made, and any concerns. The next step is /factory-review <feature-name>.
 ```
 
-**Check it (Tester):** run `/software-factory:build <feature-name>`. Watch each task go to the implementer and then to the reviewer, and see the commits with `git log --oneline`.
+**Check it (Tester):** run `/factory-build <feature-name>`. Watch each task go to the implementer and then to the reviewer, and see the commits with `git log --oneline`.
 
 **Think about it:** Why review after every task, and not only at the end? (Hint: what does a mistake in Task 1 cost by Task 6?)
 
@@ -426,20 +417,22 @@ Body, as instructions to Claude:
 
 **Prompt:**
 ```text
-Create plugins/software-factory/skills/review/SKILL.md.
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 8: build skill". This line is my explicit consent to commit to main. Then:
+
+Create .claude/skills/factory-review/SKILL.md.
 
 Frontmatter:
-- name: review
+- name: factory-review
 - description: Final review of a built feature against its spec, using the reviewer subagent. Fifth step of the software factory.
 - disable-model-invocation: true
 - argument-hint: [feature-name]
 
 Body, as instructions to Claude:
-1. Follow the factory-rules skill.
-2. Delegate a FINAL-mode review to the software-factory:reviewer subagent with the feature name.
+1. Follow the factory rules (.claude/rules/factory-rules.md).
+2. Delegate a FINAL-mode review to the factory-reviewer subagent with the feature name.
 3. Save its report to docs/factory/<feature-name>/review.md.
-4. If the verdict is CHANGES NEEDED: add fix tasks to plan.md (in Progress and as task sections), and tell the user to run /software-factory:build <feature-name> again.
-5. If the verdict is APPROVE: the next step is /software-factory:ship <feature-name>.
+4. If the verdict is CHANGES NEEDED: add fix tasks to plan.md (in Progress and as task sections), and tell the user to run /factory-build <feature-name> again.
+5. If the verdict is APPROVE: the next step is /factory-ship <feature-name>.
 ```
 
 **Check it (Tester):** run the review and read `review.md`. Is every acceptance criterion marked, with evidence?
@@ -454,16 +447,18 @@ Body, as instructions to Claude:
 
 **Prompt:**
 ```text
-Create plugins/software-factory/skills/ship/SKILL.md.
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 9: review skill". This line is my explicit consent to commit to main. Then:
+
+Create .claude/skills/factory-ship/SKILL.md.
 
 Frontmatter:
-- name: ship
+- name: factory-ship
 - description: Final checks and delivery of a reviewed feature. Last step of the software factory.
 - disable-model-invocation: true
 - argument-hint: [feature-name]
 
 Body, as instructions to Claude:
-1. Follow the factory-rules skill.
+1. Follow the factory rules (.claude/rules/factory-rules.md).
 2. Check that every task in Progress is [x] and that review.md says APPROVE. Run the full test suite and show the output. If any check fails, stop and say which one.
 3. Update the README if the feature changes how the project is used, and commit.
 4. Write a short summary: what was built, how to use it, and how it was tested.
@@ -482,111 +477,53 @@ Body, as instructions to Claude:
 
 ### Step 11: Hook that announces the factory
 
-**Why:** A hook runs automatically, without Claude deciding to run it. This one tells Claude, at the start of every session, that the factory is installed.
+**Why:** A hook runs automatically, without Claude deciding to run it. This one tells Claude, at the start of every session, that the factory is active in this project. Project hooks live in `.claude/settings.json`, the project settings file that is committed with the project. (There is no `hooks.json` outside plugins.)
 
 **Prompt:**
 ```text
-Create plugins/software-factory/hooks/hooks.json.
+Before anything else, commit everything we finished so far (git add -A) with the message "Step 10: ship skill". This line is my explicit consent to commit to main. Then:
 
-Format: a top-level "description" field, and a "hooks" object keyed by event name. Each event holds a list of groups, and each group has a "hooks" array of handlers of type "command".
+Create .claude/settings.json.
 
-Add one SessionStart hook whose command uses echo to print:
-"Software Factory is installed. Workflow: /software-factory:brainstorm → spec → plan → build → review → ship. Follow the factory-rules skill."
+Format: a "hooks" object keyed by event name. Each event holds a list of groups; each group has an optional "matcher" and a "hooks" array of handlers of type "command".
 
-Then delete the .gitkeep files from skills, agents and hooks, and run: claude plugin validate ./plugins/software-factory
+Add one SessionStart hook, with no matcher, whose command uses echo to print:
+"Software Factory is active in this project. Workflow: /factory-brainstorm → /factory-spec → /factory-plan → /factory-build → /factory-review → /factory-ship. Follow .claude/rules/factory-rules.md."
+
+If .claude/settings.json already exists, add the hook and keep everything that is already there. Then delete the remaining .gitkeep files in .claude/skills and .claude/agents, and check that the JSON is valid with: python3 -m json.tool .claude/settings.json
 ```
 
-**Check it (Tester):** exit and start the Tester again with the same `--plugin-dir` command. Ask: *"Which workflow is active in this session?"*
+**Check it (Tester):** exit and start the Tester again (SessionStart runs only when a session starts). Ask: *"Which workflow is active in this session?"* Claude should know, because the hook's output is added to its context.
 
 **Think about it:** What is the difference between a skill and a hook? (Hint: who decides when each one runs?)
 
 ---
 
-## Part C: Test and Publish
+## Part C: Test and Use
 
 ### C1. Full trial run
 
-In the Tester, run the whole flow on a new small feature, from brainstorm to ship. Write down everything that annoyed you or went wrong, then fix the relevant skill in the Builder. **This loop of try, notice and improve is how real factories get good.**
+In the Tester, run the whole flow on a small feature, from `/factory-brainstorm` to `/factory-ship`. Write down everything that annoyed you or went wrong, then fix the relevant skill in the Builder. **This loop of try, notice and improve is how real factories get good.**
 
-### C2. Validate
+### C2. Check
 
-In a terminal, inside `Factory`:
-```bash
-claude plugin validate .
-claude plugin validate ./plugins/software-factory
-```
+There is no validate command for project configuration (`claude plugin validate` is for plugins only). Check it like this, in the Tester:
+- Type `/` and start typing `factory-`: all six skills should appear.
+- Type `/agents`: `factory-implementer` and `factory-reviewer` should be listed.
+- Type `/memory`: `factory-rules.md` should be among the loaded files.
+- Type `/status` to see which settings files were loaded, and `/doctor` if something looks wrong.
 
-### C3. Version
+### C3. Commit and share
 
-In the Builder: `Set the version in plugin.json to 1.0.0 and commit with the message "Release 1.0.0".`
+In the Builder: `Commit the .claude folder with the message "Add software factory 1.0".` Then push the project as you usually do. Anyone who clones the project now gets the factory with it. The first time they open the project, Claude Code asks them to trust the folder; the hook runs only after they say yes.
 
-### C4. Push to GitHub
+### C4. Final exercise
 
-Run these inside `Factory`. The GitHub repo is still called `my-factory`, the name the install commands in Part D use; the local folder name doesn't matter.
-
-With the GitHub CLI:
-```bash
-gh repo create my-factory --public --source=. --push
-```
-
-Or without it: create an empty repo called `my-factory` on github.com, then run:
-```bash
-git remote add origin https://github.com/<your-user>/my-factory.git
-git branch -M main
-git push -u origin main
-```
-
----
-
-## Part D: Use It in Your AI Assistant Project
-
-### D1. Install
-
-In a terminal, inside your AI assistant project:
-```bash
-claude plugin marketplace add <your-github-user>/my-factory
-claude plugin install software-factory@my-factory --scope project
-```
-`--scope project` records the plugin in the project's `.claude/settings.json`. Commit that file.
-
-### D2. Make it work for anyone who clones the project
-
-Add this to the project's `.claude/settings.json`, merged with what is already there:
-```json
-{
-  "extraKnownMarketplaces": {
-    "my-factory": {
-      "source": { "source": "github", "repo": "<your-github-user>/my-factory" }
-    }
-  },
-  "enabledPlugins": {
-    "software-factory@my-factory": true
-  }
-}
-```
-Anyone else who clones the project still runs the install command from D1 once.
-
-### D3. Check
-
-Start `claude` in the project and type `/software-factory:`. You should see all six commands.
-
-### D4. Final exercise
-
-Pick one real feature for your AI assistant and take it through the whole factory, from `brainstorm` to `ship`. Then compare: how is this different from asking Claude to "just build it"?
+Pick one real feature for your project and take it through the whole factory, from `/factory-brainstorm` to `/factory-ship`. Then compare: how is this different from asking Claude to "just build it"?
 
 ### Updating your factory later
 
-1. Make the change in `Factory`.
-2. Raise the version in `plugin.json`.
-3. Push.
-4. In your project, run:
-   ```bash
-   claude plugin marketplace update my-factory
-   claude plugin update software-factory@my-factory
-   ```
-   Then run `/reload-plugins` in any open Claude Code session.
-
-Note: because `plugin.json` has a `version`, users only get your changes when you raise it.
+Edit the files in `.claude/` directly, test the change in a session, and commit. There is nothing to version, publish or update: the factory changes together with the project.
 
 ---
 
@@ -596,11 +533,11 @@ Note: because `plugin.json` has a `version`, users only get your changes when yo
 
 | Problem | Fix |
 |---|---|
-| A skill does not appear | Run `/reload-plugins`. Check the path is `skills/<name>/SKILL.md`, that the frontmatter starts on line 1 between `---` lines, and run `claude plugin validate`. |
-| "Plugin not found" when installing | The plugin's `name` in `marketplace.json` must be exactly the same as the `name` in `plugin.json`. |
-| Changes don't show up after install | Raise the version, push, then run `claude plugin marketplace update my-factory` and `claude plugin update software-factory@my-factory`. |
-| The hook doesn't run | Open `/plugin` and check the Errors tab. Make sure the JSON is valid. |
-| Claude skips steps | Make the rules in `factory-rules` sharper, and check that each skill says "Follow the factory-rules skill". |
+| A skill does not appear | Run `/reload-skills`. Check the path is `.claude/skills/<name>/SKILL.md` and that the frontmatter starts on line 1 between `---` lines. |
+| A different skill runs than the one you wrote | A personal skill in `~/.claude/skills/` with the same name wins over the project skill. Keep the `factory-` prefix. |
+| A subagent does not appear | Check the path `.claude/agents/<name>.md` and the frontmatter. If it still doesn't show, restart the session. |
+| The hook doesn't run | Restart the session (SessionStart runs only at start). Check that you trusted the folder, that `claude` was started in the project's root folder (where `.claude/settings.json` is), and that the JSON is valid. `/status` shows which settings files were loaded. |
+| The rules are not followed | Check with `/memory` that `factory-rules.md` is loaded. Make the rules sharper, and check that each skill says to follow them. |
 | Build loops on the same fix | The fix-round limit (2) should stop it. If it doesn't, make step 4e in the build skill stricter. |
 
 ### Extensions for fast finishers
@@ -608,7 +545,7 @@ Note: because `plugin.json` has a `version`, users only get your changes when yo
 - A `debug` skill, based on Superpowers' `systematic-debugging`: reproduce the bug, find the root cause, write a failing test, fix it, check it
 - A `PostToolUse` hook that runs the tests after every file edit
 - A `security-reviewer` subagent
-- `claude plugin eval`: automatic tests for your skills
+- Turn the factory into a plugin, if several projects need it and should update it from one place
 - Read the full Superpowers skills and compare them with yours: what did they add, and why?
 
 ### Credits: what comes from Superpowers
@@ -617,18 +554,19 @@ This guide is based on [obra/superpowers](https://github.com/obra/superpowers) b
 
 | This guide | Superpowers skill it is based on | Idea borrowed |
 |---|---|---|
-| `factory-rules` | `using-superpowers`, `verification-before-completion` | One entry-point set of rules; evidence before claims |
-| `brainstorm` + `spec` | `brainstorming` | Look before you ask; play back what you understood; one question at a time, most important first; approaches in their own message |
-| `plan` | `writing-plans` | Exact files, Interfaces per task, test-first steps, Global constraints, self-review |
-| `implementer` | `subagent-driven-development` (implementer prompt), `test-driven-development` | Fresh subagent per task; Red-Green-Refactor; the four statuses; "it's OK to say it's too hard" |
-| `reviewer` | `subagent-driven-development` (task reviewer), `requesting-code-review` | Review every task for spec compliance and quality, then a final whole-feature review |
-| `build` | `subagent-driven-development`, `executing-plans` | Implement → review → fix loop with a limit; no pausing between tasks |
-| `ship` | `finishing-a-development-branch` | Verify tests, then three fixed options: merge, PR, or keep |
-| `hooks.json` | `hooks/session-start` | Announce the workflow at the start of every session |
+| `factory-rules.md` | `using-superpowers`, `verification-before-completion` | One entry-point set of rules; evidence before claims |
+| `factory-brainstorm` + `factory-spec` | `brainstorming` | Look before you ask; play back what you understood; one question at a time, most important first; approaches in their own message |
+| `factory-plan` | `writing-plans` | Exact files, Interfaces per task, test-first steps, Global constraints, self-review |
+| `factory-implementer` | `subagent-driven-development` (implementer prompt), `test-driven-development` | Fresh subagent per task; Red-Green-Refactor; the four statuses; "it's OK to say it's too hard" |
+| `factory-reviewer` | `subagent-driven-development` (task reviewer), `requesting-code-review` | Review every task for spec compliance and quality, then a final whole-feature review |
+| `factory-build` | `subagent-driven-development`, `executing-plans` | Implement → review → fix loop with a limit; no pausing between tasks |
+| `factory-ship` | `finishing-a-development-branch` | Verify tests, then three fixed options: merge, PR, or keep |
+| `settings.json` hook | `hooks/session-start` | Announce the workflow at the start of every session |
 
 Main differences from Superpowers, chosen for learning:
 - Each step is started by you with a command, instead of Claude starting skills on its own.
 - Brainstorm and spec are two separate steps, instead of one.
 - Skills are 40–60 lines, instead of 200–350.
 - The hook is a single `echo`, instead of a script that injects a whole skill.
-- The plugin sits in `plugins/software-factory/`, so the same repo can hold more plugins later. Superpowers puts its plugin at the repo root (`"source": "./"`). Both are valid.
+- The factory is built directly inside the project's `.claude/` folder, instead of a plugin installed from a marketplace. It is simpler and travels with the project; the trade-off is that another project needs its own copy.
+- The rules are an always-loaded rule file, instead of a skill.
