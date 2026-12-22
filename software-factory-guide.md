@@ -240,10 +240,11 @@ Frontmatter:
 
 Body, as instructions to Claude:
 1. Follow the factory rules (.claude/rules/factory-rules.md).
-2. Read docs/factory/<feature-name>/brainstorm.md. If it does not exist, tell the user to run /factory-brainstorm first, and stop.
-3. Write docs/factory/<feature-name>/spec.md with these sections: Goal (1–2 sentences), Users, User stories ("As a… I want… so that…"), Acceptance criteria (numbered, each one testable as yes or no), Global constraints (project-wide requirements such as language, versions, naming), Out of scope, Open questions.
-4. Show the acceptance criteria to the user and ask for approval or changes. Update the spec until the user approves it.
-5. Stop. The next step is /factory-plan <feature-name>.
+2. The feature name is in $ARGUMENTS. If it is empty, ask the user for it and wait.
+3. Read docs/factory/<feature-name>/brainstorm.md. If it does not exist, tell the user to run /factory-brainstorm first, and stop.
+4. Write docs/factory/<feature-name>/spec.md with these sections: Goal (1–2 sentences), Users, User stories ("As a… I want… so that…"), Acceptance criteria (numbered, each one testable as yes or no), Global constraints (project-wide requirements such as language, versions, naming), Out of scope, Open questions.
+5. Show the acceptance criteria to the user and ask for approval or changes. Update the spec until the user approves it.
+6. Stop. The next step is /factory-plan <feature-name>.
 ```
 
 **Check it (Tester):** run `/factory-spec <feature-name>` with the name from Step 3.
@@ -270,9 +271,10 @@ Frontmatter:
 
 Body, as instructions to Claude:
 1. Follow the factory rules (.claude/rules/factory-rules.md).
-2. Read docs/factory/<feature-name>/spec.md. If it is missing, stop and point to /factory-spec.
-3. Look at the existing project: structure, language, test framework, and how tests are run.
-4. Write docs/factory/<feature-name>/plan.md with:
+2. The feature name is in $ARGUMENTS. If it is empty, ask the user for it and wait.
+3. Read docs/factory/<feature-name>/spec.md. If it is missing, stop and point to /factory-spec.
+4. Look at the existing project: structure, language, test framework, and how tests are run.
+5. Write docs/factory/<feature-name>/plan.md with:
    - Header: Goal (one sentence), Spec (path to spec.md), Tech stack, Test command (the exact command; if the project has no tests yet, Task 1 sets up a test framework), Global constraints (copied from the spec).
    - Progress: a checklist "- [ ] Task N: <title>" with one line per task.
    - One section per task, "### Task N: <title>", with:
@@ -280,13 +282,13 @@ Body, as instructions to Claude:
      - Files: create / modify / test, with exact paths
      - Interfaces: Consumes (what it uses from earlier tasks, exact names) and Produces (what later tasks rely on, exact names and signatures)
      - Steps: 1) write the failing test (its name and what it asserts), 2) run it, expect FAIL, 3) implement (signature and approach only, not the full code), 4) run it, expect PASS, 5) commit.
-5. Each task is one test cycle with its own testable result. Fold setup and config into the task that needs them.
-6. Self-review before showing the plan, and fix what you find:
+6. Each task is one test cycle with its own testable result. Fold setup and config into the task that needs them.
+7. Self-review before showing the plan, and fix what you find:
    - Every acceptance criterion is covered by at least one task.
    - Names and signatures are the same everywhere they appear.
    - No vague lines such as "TBD", "handle edge cases" or "add validation".
    - The plan is shorter than the code it describes.
-7. Ask the user to approve the plan. Then stop. The next step is /factory-build <feature-name>.
+8. Ask the user to approve the plan. Then stop. The next step is /factory-build <feature-name>.
 ```
 
 **Check it (Tester):** run it and open `plan.md`. Check that every acceptance criterion appears in at least one task's "Covers" line.
@@ -392,17 +394,18 @@ Frontmatter:
 
 Body, as instructions to Claude:
 1. Follow the factory rules (.claude/rules/factory-rules.md).
-2. Read docs/factory/<feature-name>/plan.md. If it is missing, stop and point to /factory-plan.
-3. If you are not on the branch factory/<feature-name>, create it with git checkout -b. Never build on main.
-4. For each unchecked task in the Progress list, in order:
+2. The feature name is in $ARGUMENTS. If it is empty, ask the user for it and wait.
+3. Read docs/factory/<feature-name>/plan.md. If it is missing, stop and point to /factory-plan.
+4. If you are not on the branch factory/<feature-name>, create it with git checkout -b. Never build on main.
+5. For each unchecked task in the Progress list, in order:
    a. Save the current commit (git rev-parse HEAD) as BASE.
    b. Delegate the task to the factory-implementer subagent with the feature name and task number.
    c. Read its status. NEEDS_CONTEXT: answer from the spec and plan and send it again; if they don't answer it, ask the user. BLOCKED: stop and show the user the problem.
    d. Delegate a TASK-mode review to the factory-reviewer subagent with the feature name, task number and BASE.
    e. CHANGES NEEDED: send the findings to the implementer to fix, then review again. After 2 fix rounds, stop and ask the user.
    f. APPROVE: mark the task [x] in Progress and commit plan.md.
-5. Do not pause between tasks or ask "should I continue?". Stop only for: BLOCKED, the fix-round limit, or an action that is destructive or leaves this computer (such as a push).
-6. When all tasks are done, report: tasks completed, commits made, and any concerns. The next step is /factory-review <feature-name>.
+6. Do not pause between tasks or ask "should I continue?". Stop only for: BLOCKED, the fix-round limit, or an action that is destructive or leaves this computer (such as a push).
+7. When all tasks are done, report: tasks completed, commits made, and any concerns. The next step is /factory-review <feature-name>.
 ```
 
 **Check it (Tester):** run `/factory-build <feature-name>`. Watch each task go to the implementer and then to the reviewer, and see the commits with `git log --oneline`.
@@ -429,10 +432,11 @@ Frontmatter:
 
 Body, as instructions to Claude:
 1. Follow the factory rules (.claude/rules/factory-rules.md).
-2. Delegate a FINAL-mode review to the factory-reviewer subagent with the feature name.
-3. Save its report to docs/factory/<feature-name>/review.md.
-4. If the verdict is CHANGES NEEDED: add fix tasks to plan.md (in Progress and as task sections), and tell the user to run /factory-build <feature-name> again.
-5. If the verdict is APPROVE: the next step is /factory-ship <feature-name>.
+2. The feature name is in $ARGUMENTS. If it is empty, ask the user for it and wait.
+3. Delegate a FINAL-mode review to the factory-reviewer subagent with the feature name.
+4. Save its report to docs/factory/<feature-name>/review.md.
+5. If the verdict is CHANGES NEEDED: add fix tasks to plan.md (in Progress and as task sections), and tell the user to run /factory-build <feature-name> again.
+6. If the verdict is APPROVE: the next step is /factory-ship <feature-name>.
 ```
 
 **Check it (Tester):** run the review and read `review.md`. Is every acceptance criterion marked, with evidence?
@@ -459,14 +463,15 @@ Frontmatter:
 
 Body, as instructions to Claude:
 1. Follow the factory rules (.claude/rules/factory-rules.md).
-2. Check that every task in Progress is [x] and that review.md says APPROVE. Run the full test suite and show the output. If any check fails, stop and say which one.
-3. Update the README if the feature changes how the project is used, and commit.
-4. Write a short summary: what was built, how to use it, and how it was tested.
-5. Give the user exactly these options and wait for a choice:
+2. The feature name is in $ARGUMENTS. If it is empty, ask the user for it and wait.
+3. Check that every task in Progress is [x] and that review.md says APPROVE. Run the full test suite and show the output. If any check fails, stop and say which one.
+4. Update the README if the feature changes how the project is used, and commit.
+5. Write a short summary: what was built, how to use it, and how it was tested.
+6. Give the user exactly these options and wait for a choice:
    1. Merge factory/<feature-name> into main locally (then run the tests again on main)
    2. Push the branch and open a pull request
    3. Keep the branch as it is for now
-6. Do only what the user chose. Never merge or push without that choice.
+7. Do only what the user chose. Never merge or push without that choice.
 ```
 
 **Check it (Tester):** run it on your test feature and pick option 1 or 3. The whole flow is now complete.
@@ -538,7 +543,7 @@ Edit the files in `.claude/` directly, test the change in a session, and commit.
 | A subagent does not appear | Check the path `.claude/agents/<name>.md` and the frontmatter. If it still doesn't show, restart the session. |
 | The hook doesn't run | Restart the session (SessionStart runs only at start). Check that you trusted the folder, that `claude` was started in the project's root folder (where `.claude/settings.json` is), and that the JSON is valid. `/status` shows which settings files were loaded. |
 | The rules are not followed | Check with `/memory` that `factory-rules.md` is loaded. Make the rules sharper, and check that each skill says to follow them. |
-| Build loops on the same fix | The fix-round limit (2) should stop it. If it doesn't, make step 4e in the build skill stricter. |
+| Build loops on the same fix | The fix-round limit (2) should stop it. If it doesn't, make step 5e in the build skill stricter. |
 
 ### Extensions for fast finishers
 
