@@ -30,7 +30,7 @@ Status: approved
 - [x] Task 2: llm_client contract and log line
 - [x] Task 3: Gemini adapter
 - [x] Task 4: System prompt file
-- [ ] Task 5: POST /chat
+- [x] Task 5: POST /chat
 - [ ] Task 6: Live model checks
 - [ ] Task 7: Chat page and browser checks
 
