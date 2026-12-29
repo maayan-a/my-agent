@@ -33,6 +33,7 @@ Status: approved
 - [x] Task 5: POST /chat
 - [x] Task 6: Live model checks
 - [x] Task 7: Chat page and browser checks
+- [ ] Task 8: Complete the live checks with the current prompt
 
 ### Task 1: Project setup and ChatStore
 
@@ -247,3 +248,28 @@ Status: approved
    - [ ] (29) `502` and `500` also show a clear message, and after each one a regular message can be sent.
    - [ ] (29) Stop the server and send: a message is shown. Start it again, and sending works.
 7. Write the user's answers in `browser-checks.md`, in English. Fix what didn't work and check again. Stop the server. Commit.
+
+### Task 8: Complete the live checks with the current prompt
+
+Added after the final review (`review.md`, verdict CHANGES NEEDED). Closes finding 1, and findings 4 and 11, which make finding 1 possible to close. The other findings are optional and are not part of this task.
+
+**Covers:** 23, 24, 25, 26, 27, 28 (and 20-22 again, because the prompt changes)
+
+**Files:**
+- Modify: `prompts/system_prompt.md` (line 3 only, unless a check fails), `tests/live_checks.py`, `docs/factory/matchmaking-chat/live-checks.md`
+- Test: `tests/test_system_prompt.py`, `tests/test_live_checks.py`
+
+**Interfaces:**
+- Consumes: `create_app`, `ChatStore`, `generate`, `load_system_prompt`
+- Produces: `run_checks` can also run only the checks that are still missing. Without a selection it runs all 8 messages, as today.
+
+**Steps:**
+1. Failing tests:
+   - `test_prompt_does_not_name_the_method`: the prompt file doesn't contain the method's name (`Re'em`).
+   - `test_run_checks_can_run_only_missing_checks`: with a fake `generate`, only the selected checks are sent. When 24 or 26 is selected, the message of 20 is sent first in the same conversation.
+2. Run, expect FAIL.
+3. Implement. In line 3 of the prompt, write "the method" instead of its name. Do this before any live run, so that all the evidence is for the same prompt.
+4. Run the full suite, expect PASS. Commit.
+5. Live runs with the real model, until each of 20-28 and the extra card has an answer with the current prompt. After an HTTP 503, wait a few minutes and run only what is missing, up to 5 runs in total. HTTP 429, or 5 runs without completing: `BLOCKED`, with the list of what is missing.
+6. If a check fails, fix the prompt and run all the messages again, because the older answers are for another prompt. This counts toward the 5 runs.
+7. In `live-checks.md`: the unedited answers, passed or failed next to each criterion with a quote, and which prompt commit each answer is for. Check that the answer to 27 is not cut off. Commit.
