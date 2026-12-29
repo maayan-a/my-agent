@@ -42,3 +42,32 @@ def test_prompt_leaves_out_excluded_parts():
 def test_prompt_is_in_english():
     assert SYSTEM_PROMPT_PATH.is_file()
     assert not re.search(r"[\u0590-\u05FF\uFB1D-\uFB4F]", load_system_prompt())
+
+
+def answer_rules():
+    prompt = load_system_prompt()
+    return prompt.split("\n## How to answer\n", 1)[1].split("\n### ", 1)[0]
+
+
+def test_prompt_forbids_double_quotes_in_the_output():
+    rules = [line for line in answer_rules().splitlines() if "double quot" in line]
+
+    assert len(rules) == 1
+    assert rules[0].startswith("- Never use")
+    for part in ("answer", "follow-up questions", "abbreviations", "single quot"):
+        assert part in rules[0], part
+
+
+def test_prompt_example_has_no_double_quotes():
+    example = load_system_prompt().split("\n### Example\n", 1)[1]
+
+    assert "The answer:" in example
+    assert '"' not in example
+
+
+def test_prompt_has_rules_for_method_name_and_sign_lines():
+    rules = answer_rules()
+
+    assert "hashita" in rules
+    assert "Never write its name" in rules
+    assert "each sign on its own line" in rules

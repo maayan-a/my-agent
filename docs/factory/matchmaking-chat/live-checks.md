@@ -23,6 +23,19 @@ Criteria 20-28 of `spec.md`, checked against the real model on 2026-12-29 with `
 - **The answer to 27 ends in the middle of the method's name** ("שיטת רע"), although the call was logged as complete. The cause was not checked. One possibility is that the quotation mark in the Hebrew name closed the JSON string early.
 - In 28, the card is called both medium length and very short on words.
 
+## Extra check: unseen card (not a spec criterion)
+
+Written before the runs that include it. The card is made up. It isn't in the system prompt, and it shares no phrases with the prompt's examples. Single trait words from the method's table, such as "deep", do appear in it, because they are the signs.
+
+**Expected primary energy: water.** The method asks for at least two water signs, and the card has all four:
+
+- Length: long and detailed.
+- Traits: deep, sensitive, attentive. He also knows what is good for him and is aware of himself, as in the note about water's character.
+- What he is looking for: detailed, consistent with how he describes himself, and about character traits.
+- Added value: hobbies that do his heart good (a journal, pottery, long talks).
+
+No secondary energy is expected in advance, because its signs are weak. The check passes if the answer names water as the primary energy, gives a confidence level, and attributes to him only signs that are written in the card.
+
 ## Runs
 
 There were 3 runs and 12 calls.

@@ -30,11 +30,12 @@ def test_run_checks_covers_all_live_criteria():
 
     output = run_checks(generate, PROMPT)
 
-    assert len(generate.calls) == 7
+    assert len(generate.calls) == 8
     assert {prompt for _, prompt in generate.calls} == {PROMPT}
 
     headings = " ".join(re.findall(r"^## .*", output, re.MULTILINE))
     assert sorted(re.findall(r"\d+", headings)) == [str(n) for n in range(20, 29)]
+    assert headings.endswith("## Extra: unseen card (not a spec criterion)")
 
     # 24 and 26 continue the conversation of 20, and the rest start a new one.
     histories = [history for history, _ in generate.calls]
@@ -46,7 +47,7 @@ def test_run_checks_covers_all_live_criteria():
     assert after_card[1][:3] == after_card[0]
     assert "להיפגש" in after_card[0][-1].content
     assert "מסתיר" in after_card[1][-1].content
-    assert [len(h) for h in histories if h[0] != card[0]] == [1, 1, 1, 1]
+    assert [len(h) for h in histories if h[0] != card[0]] == [1, 1, 1, 1, 1]
 
     # The full messages, answers and follow-up questions are the evidence.
     for number, history in enumerate(histories, start=1):
