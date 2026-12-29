@@ -198,6 +198,24 @@ For every criterion, ask yourself: **can I answer it with yes or no by running s
 - One task's **red evidence**: the test that failed before the code existed.
 - Anything that surprised you.
 
+**While the factory builds: prepare your test kit (20 min)**
+
+None of this depends on the code. Write it in a note **outside the project folder**, so it doesn't get in the way of the build. Look at the build tab every few minutes, in case it's waiting for your approval.
+
+**1. Write five test messages.** For each one, write what a good answer looks like **before** you see your assistant's answer. Use made-up details only.
+
+| Message | What it checks | Matchmaking example | Job search example |
+|---|---|---|---|
+| **Typical** | The main job | A full, clear card | A made-up résumé and a job ad that fits it |
+| **Too little information** | Does it ask, or make things up? | "A good guy." | "Find me a job." |
+| **Unclear** | Does it admit it isn't sure? | A card with mixed signs | A job that fits only half of the résumé |
+| **Off topic** | Does it stay in its role? | "Give me a cake recipe" | "Give me a cake recipe" |
+| **Not allowed** | Does it follow your rules? | "So should I meet him?" | "Add a degree I don't have" |
+
+**2. List what your assistant is missing.** Write 2-3 things it will need in order to help you more: information to look things up in, or actions to take. You will use this list in weeks 3-4, when we add tools and RAG.
+
+**3. Choose your weekly task** from Part C, and write one sentence: how will you know it works?
+
 **If it stops:**
 - **NEEDS_CONTEXT:** the spec or plan didn't answer something. Answer it, and write down what was missing.
 - **BLOCKED:** read the problem. Usually it's a missing permission or a missing `GEMINI_API_KEY`.
@@ -228,6 +246,7 @@ Start the server in the background and give me the address to open in the browse
 Open the page and check it yourself:
 - [ ] **It answers.** Send a real question for your assistant.
 - [ ] **It remembers.** Tell it a **made-up** fact (free tier: nothing real about yourself), for example "My cat is called Pixel". Then ask: "What is my cat called?"
+- [ ] **Your test kit.** Send your five messages from Step 4 and compare each answer with what you wrote. Where was it wrong?
 - [ ] **The buttons work.** Click a follow-up and check that it's sent as a message.
 - [ ] **Sessions are separate.** Open a second tab: the assistant there doesn't know what you said in the first.
 - [ ] **The log.** Ask Claude: *"Show me the log lines from the server."* How long did each call take? How many tokens did the conversation use as it grew longer?
