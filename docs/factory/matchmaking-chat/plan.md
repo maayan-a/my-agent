@@ -26,7 +26,7 @@ Status: approved
 
 ## Progress
 
-- [ ] Task 1: Project setup and ChatStore
+- [x] Task 1: Project setup and ChatStore
 - [ ] Task 2: llm_client contract and log line
 - [ ] Task 3: Gemini adapter
 - [ ] Task 4: System prompt file
