@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>זיהוי אנרגיות מכרטיס שידוכים</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    display: flex; flex-direction: column; gap: 12px;
+    height: 100vh; max-width: 720px; margin: 0 auto; padding: 16px;
+    font: 17px/1.5 system-ui, sans-serif; color: #222; background: #faf8f5;
+  }
+  h1 { margin: 0; font-size: 1.4rem; }
+  p { margin: 0; }
+  #conversation { flex: 1; overflow-y: auto; }
+  .message {
+    width: fit-content; max-width: 85%; margin: 0 0 10px; padding: 8px 14px;
+    border-radius: 12px; background: #fff; border: 1px solid #ddd;
+  }
+  .message.user { background: #e3eefb; }
+  .message.assistant, .message.error { margin-inline-start: auto; }
+  .message.error { background: #fdeaea; border-color: #b3261e; }
+  .sender { font-size: 0.8rem; font-weight: bold; }
+  /* plaintext: each line gets its own direction, so English and tags read right. */
+  .text, textarea { white-space: pre-wrap; unicode-bidi: plaintext; text-align: right; }
+  .text { overflow-wrap: anywhere; }
+  #status { min-height: 1.5em; }
+  #followups { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    padding: 6px 14px; font: inherit; color: #174a7c; background: #fff;
+    border: 1px solid #174a7c; border-radius: 16px; cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  textarea { width: 100%; padding: 10px; font: inherit; border: 1px solid #777; border-radius: 8px; }
+  :focus-visible { outline: 3px solid #1a6fc4; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<h1>זיהוי אנרגיות מכרטיס שידוכים</h1>
+<p>הדביקי טקסט של כרטיס בדוי, בלי פרטים של אנשים אמיתיים.</p>
+<div id="conversation" role="log" aria-live="polite" aria-label="השיחה" tabindex="0"></div>
+<p id="status" role="status"></p>
+<div id="followups"></div>
+<label for="input">ההודעה שלך (Enter שולח, Shift+Enter יורד שורה)</label>
+<textarea id="input" rows="4" autofocus></textarea>
+
+<script>
+  const NO_ANSWER = "לא התקבלה תשובה מהשרת. נסי לשלוח שוב בעוד רגע.";
+  const SENDERS = { user: "את", assistant: "העוזר", error: "שגיאה" };
+
+  const sessionId = crypto.randomUUID();
+  const conversation = document.getElementById("conversation");
+  const statusLine = document.getElementById("status");
+  const followups = document.getElementById("followups");
+  const input = document.getElementById("input");
+  let waiting = false;
+
+  function addMessage(kind, text) {
+    const message = document.createElement("div");
+    const sender = document.createElement("div");
+    const content = document.createElement("div");
+    message.className = `message ${kind}`;
+    sender.className = "sender";
+    sender.textContent = SENDERS[kind];
+    content.className = "text";
+    content.textContent = text;
+    message.append(sender, content);
+    conversation.append(message);
+    conversation.scrollTop = conversation.scrollHeight;
+  }
+
+  function showFollowups(questions) {
+    followups.replaceChildren(...questions.map((question) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = question;
+      button.addEventListener("click", () => sendMessage(question));
+      return button;
+    }));
+  }
+
+  function setWaiting(value) {
+    waiting = value;
+    statusLine.textContent = value ? "ממתין לתשובה..." : "";
+    for (const button of followups.children) button.disabled = value;
+  }
+
+  // Returns the answer, or throws an Error whose message can be shown as is.
+  async function askServer(message) {
+    let ok = false;
+    let body = null;
+    try {
+      const response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId, message }),
+      });
+      ok = response.ok;
+      body = await response.json();
+    } catch {
+      // No response, or not JSON: body stays null.
+    }
+    if (ok && typeof body?.answer === "string") return body;
+    throw new Error(typeof body?.error === "string" ? body.error : NO_ANSWER);
+  }
+
+  async function sendMessage(text) {
+    if (waiting || !text.trim()) return;
+    setWaiting(true);
+    input.focus();
+    addMessage("user", text);
+    try {
+      const { answer, suggested_followups } = await askServer(text);
+      addMessage("assistant", answer);
+      showFollowups(suggested_followups);
+    } catch (error) {
+      addMessage("error", error.message);
+      // Back to the box for resending, unless she already started a new message.
+      if (!input.value.trim()) input.value = text;
+    } finally {
+      setWaiting(false);
+    }
+  }
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (waiting) return;
+    const text = input.value.trim();
+    input.value = "";
+    sendMessage(text);
+  });
+</script>
+</body>
+</html>

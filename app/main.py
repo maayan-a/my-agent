@@ -1,9 +1,10 @@
-"""The web server: POST /chat."""
+"""The web server: the page at / and POST /chat."""
 
 from collections.abc import Callable
+from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from app import llm_client
@@ -11,6 +12,8 @@ from app.chat_store import ChatStore
 from app.llm_client import Answer, IncompleteAnswer, OtherFailure, QuotaReached
 from app.messages import Message
 from app.system_prompt import load_system_prompt
+
+PAGE_PATH = Path(__file__).parent / "static" / "index.html"
 
 # Error type to the status and the message that the user sees.
 ERRORS: dict[type[Exception], tuple[int, str]] = {
@@ -31,6 +34,10 @@ def create_app(
     system_prompt: str,
 ) -> FastAPI:
     app = FastAPI()
+
+    @app.get("/")
+    def page() -> FileResponse:
+        return FileResponse(PAGE_PATH)
 
     # Not async: the model call blocks, so FastAPI runs this in a thread.
     @app.post("/chat", response_model=Answer)
