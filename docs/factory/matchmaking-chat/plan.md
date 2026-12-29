@@ -33,7 +33,8 @@ Status: approved
 - [x] Task 5: POST /chat
 - [x] Task 6: Live model checks
 - [x] Task 7: Chat page and browser checks
-- [ ] Task 8: Complete the live checks with the current prompt
+- [ ] Task 8: Retry when the provider is overloaded
+- [ ] Task 9: Sharper prompt rules and complete live checks
 
 ### Task 1: Project setup and ChatStore
 
@@ -249,27 +250,72 @@ Status: approved
    - [ ] (29) Stop the server and send: a message is shown. Start it again, and sending works.
 7. Write the user's answers in `browser-checks.md`, in English. Fix what didn't work and check again. Stop the server. Commit.
 
-### Task 8: Complete the live checks with the current prompt
+### Task 8: Retry when the provider is overloaded
 
-Added after the final review (`review.md`, verdict CHANGES NEEDED). Closes finding 1, and findings 4 and 11, which make finding 1 possible to close. The other findings are optional and are not part of this task.
+Added at the user's request (2026-12-29), after HTTP 503 stopped most live runs. It comes before Task 9, because it helps the live checks to finish.
 
-**Covers:** 23, 24, 25, 26, 27, 28 (and 20-22 again, because the prompt changes)
+**Covers:** 30, and keeps 5, 10, 11 and 12
 
 **Files:**
-- Modify: `prompts/system_prompt.md` (line 3 only, unless a check fails), `tests/live_checks.py`, `docs/factory/matchmaking-chat/live-checks.md`
+- Modify: `app/llm_client/contract.py`, `app/llm_client/__init__.py`, `app/llm_client/gemini_adapter.py`
+- Test: `tests/test_llm_client.py`, `tests/test_gemini_adapter.py`
+
+**Interfaces:**
+- Produces: `LLMError` gets a keyword argument and attribute `can_retry: bool = False`. The signatures of `generate` and `complete` don't change.
+
+**Design:** the adapter only marks a failure as worth retrying, and `generate` does the retry. This way every attempt gets its own log line in the one place that prints it, and the rule works for any future adapter. The number 503 stays in the adapter. The rest of the application doesn't look at `can_retry`.
+
+**Steps:**
+1. Failing tests, with `time.sleep` replaced by a fake that records the waits, so that no test really waits:
+   - In `test_gemini_adapter.py`: `test_503_can_be_retried` (`OtherFailure` with `can_retry` true), and `test_other_failures_cannot_be_retried` (404, 429, a network error, an incomplete answer and an invalid reply).
+   - In `test_llm_client.py`:
+     - `test_retry_succeeds_after_overload`: a failure and then an answer. The answer is returned, there are 2 calls and 2 log lines (`complete=no`, then `complete=yes`), and the wait was 1 second.
+     - `test_retry_gives_up_after_three_attempts`: 3 calls, 3 log lines, waits of 1 and 2 seconds, and `OtherFailure` comes out.
+     - `test_no_retry_for_other_errors`: 1 call, 1 log line and no wait, for each of the three error types without `can_retry`.
+2. Run, expect FAIL.
+3. Implement. `duration_ms` measures one attempt, without the wait.
+4. Run the full suite, expect PASS. The existing tests don't change their meaning. Commit.
+
+### Task 9: Sharper prompt rules and complete live checks
+
+Closes finding 1 of `review.md`, and findings 4 and 11, which make finding 1 possible to close. The other findings are optional and are not part of this task.
+
+**Covers:** 31, 32, 33, and 20-28 again, because the prompt changes
+
+**Files:**
+- Modify: `prompts/system_prompt.md`, `tests/live_checks.py`, `docs/factory/matchmaking-chat/live-checks.md`
 - Test: `tests/test_system_prompt.py`, `tests/test_live_checks.py`
 
 **Interfaces:**
 - Consumes: `create_app`, `ChatStore`, `generate`, `load_system_prompt`
-- Produces: `run_checks` can also run only the checks that are still missing. Without a selection it runs all 8 messages, as today.
+- Produces: `run_checks` can also run only the checks that are still missing. Without a selection it runs all the messages.
+
+**The water card**, exactly as it was sent when the problem was found:
+
+```text
+כרטיס בדוי: בחורה עמוקה, קשובה ורגישה, מחוברת לעצמה ואוהבת שיחות נפש ארוכות. בזמן הפנוי אני מציירת בצבעי מים, אופה לחם מחמצת וכותבת ביומן, דברים שעושים לי טוב על הלב. מחפשת בחור רגיש, מכיל וכן, שיודע להקשיב, שאכפת לו מאנשים ושרוצה לבנות קשר עמוק ויציב מתוך הבנה.
+```
 
 **Steps:**
 1. Failing tests:
-   - `test_prompt_does_not_name_the_method`: the prompt file doesn't contain the method's name (`Re'em`).
-   - `test_run_checks_can_run_only_missing_checks`: with a fake `generate`, only the selected checks are sent. When 24 or 26 is selected, the message of 20 is sent first in the same conversation.
+   - `test_prompt_does_not_name_the_method`: the prompt file doesn't contain `Re'em`.
+   - `test_prompt_has_the_rules_from_real_use`: the three new rules of step 3 are in the file.
+   - `test_live_cards_are_not_in_the_prompt`: the prompt doesn't mention sourdough, watercolors or a cat, so the checks don't test copying.
+   - `test_run_checks_covers_all_live_criteria`: updated to 10 messages and criteria 20-28 and 31-33. The two messages of 33 are one conversation.
+   - `test_run_checks_can_run_only_missing_checks`: only the selected checks are sent. A check that continues a conversation also sends the messages before it.
 2. Run, expect FAIL.
-3. Implement. In line 3 of the prompt, write "the method" instead of its name. Do this before any live run, so that all the evidence is for the same prompt.
+3. Implement all the prompt changes before any live run, so that all the evidence is for one prompt:
+   - Line 3: "the method" instead of its name.
+   - Describe a detail of the card only as the card writes it. Don't replace it with a similar, wider or narrower one. In the example, "sports" becomes "soccer", so that the example follows the rule.
+   - Give as a sign of an energy only what the main signs table or its notes list for that energy. The table of classified cards may support a conclusion, but a trait from it is not a sign of one energy.
+   - If no card was sent in this conversation, say so and ask for a made-up one. Never describe or imply a card that isn't in the conversation.
+   - Sharpen the existing rule on Hebrew names: air is ruach and never avir. The assistant wrote avir in the real answer.
+   - In `live_checks.py`, the water card replaces the extra unseen card, which never got an answer. The expected primary energy is water.
 4. Run the full suite, expect PASS. Commit.
-5. Live runs with the real model, until each of 20-28 and the extra card has an answer with the current prompt. After an HTTP 503, wait a few minutes and run only what is missing, up to 5 runs in total. HTTP 429, or 5 runs without completing: `BLOCKED`, with the list of what is missing.
+5. Live runs with the real model, until every message has an answer with the current prompt. If a message still fails after the retries of Task 8, wait a few minutes and run only what is missing, up to 5 runs in total. The daily quota is shared with the user. HTTP 429, or 5 runs without completing: `BLOCKED`, with the list of what is missing.
 6. If a check fails, fix the prompt and run all the messages again, because the older answers are for another prompt. This counts toward the 5 runs.
-7. In `live-checks.md`: the unedited answers, passed or failed next to each criterion with a quote, and which prompt commit each answer is for. Check that the answer to 27 is not cut off. Commit.
+7. In `live-checks.md`: the unedited answers, the model, passed or failed next to each criterion with a quote, and which prompt commit each answer is for. Also report cut-off text (mainly in 27), avir instead of ruach, letters from another alphabet and unnatural Hebrew. Commit.
+
+**After the build:** a server that is already running still uses the old prompt and the old code. The build manager restarts it, at a time agreed with the user.
+
+**Not in this plan:** changing the model. The user hasn't decided. If the user wants to change it, it is better to do so before step 5, because a new model needs new live evidence.

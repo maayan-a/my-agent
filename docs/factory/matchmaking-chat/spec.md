@@ -68,6 +68,16 @@ How to check:
 
 29. When `/chat` returns any error (429, 502 or 500), or when the server is unavailable, the page shows a clear message in Hebrew, and it is possible to keep sending messages. (browser)
 
+### Additions after trying the real assistant (2026-12-29)
+
+30. **Retry on overload.** When the provider answers that it is overloaded (HTTP 503), llm_client tries again by itself, up to 2 more times, after waiting 1 second and then 2 seconds. If one of the attempts succeeds, the user gets a regular answer. If all three fail, the result is "other failure", as in criterion 12. Nothing else is retried: not a used-up quota (429), an incomplete answer, an invalid reply or any other failure. For criterion 5, every attempt is a call and prints its own log line. (pytest)
+
+The next three are checked in the live chat. "The water card" is the made-up card of Task 9 in `plan.md`. It is not in the system prompt.
+
+31. **Details as written.** The message: the water card. The answer describes every detail only as the card writes it, without replacing it with something else. For example, baking sourdough bread doesn't become pastry-making.
+32. **Signs that belong to the energy.** In the answer to criterion 31, every sign given for an energy is listed for that energy in the main signs table of the method or in its notes. The table of classified cards is not enough, because its traits belong to combinations of two energies. For example, honesty and listening are not signs of air.
+33. **No card was sent.** In a new conversation: "What is my cat's name?", and then "Which hobbies appeared in the card I sent you?" The second answer says that no card was sent in this conversation and asks for a made-up one. It doesn't describe or imply a card.
+
 ## Global constraints
 
 - Python 3.10+ and FastAPI. Everything runs as one process.
@@ -97,7 +107,8 @@ How to check:
 
 None of them blocks the plan:
 
-- There are no examples of cards where water is the primary energy, so no criterion checks identifying water.
+- There are no classified examples of cards where water is the primary energy. The water card of criteria 31 and 32 is made up from the signs in the method, so it doesn't prove that real water cards are identified.
 - The list of traits for each energy and the page for weighing the signs are missing.
 - It was not checked against the method that the rules also fit women's cards. The assumption is that they do.
 - The assistant has no name yet. Meanwhile the page uses a general title.
+- Whether to move to a stronger model through `LLM_MODEL` is not decided. It needs no code change, but criteria 20-28 and 31-33 would have to be checked again with the new model.
