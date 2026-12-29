@@ -318,4 +318,4 @@ Closes finding 1 of `review.md`, and findings 4 and 11, which make finding 1 pos
 
 **After the build:** a server that is already running still uses the old prompt and the old code. The build manager restarts it, at a time agreed with the user.
 
-**Not in this plan:** changing the model. The user hasn't decided. If the user wants to change it, it is better to do so before step 5, because a new model needs new live evidence.
+**Not in this plan:** changing the model. The user decided to keep the current one for this build (2026-12-29). A later change needs new live evidence.

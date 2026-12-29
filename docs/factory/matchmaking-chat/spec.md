@@ -111,4 +111,4 @@ None of them blocks the plan:
 - The list of traits for each energy and the page for weighing the signs are missing.
 - It was not checked against the method that the rules also fit women's cards. The assumption is that they do.
 - The assistant has no name yet. Meanwhile the page uses a general title.
-- Whether to move to a stronger model through `LLM_MODEL` is not decided. It needs no code change, but criteria 20-28 and 31-33 would have to be checked again with the new model.
+- The current model stays for this build (decided by the user, 2026-12-29). A stronger one can be set later through `LLM_MODEL` without a code change, but then criteria 20-28 and 31-33 would have to be checked again with the new model.
