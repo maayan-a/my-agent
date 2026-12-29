@@ -209,6 +209,8 @@ Status: approved
 5. Live check: make sure the three environment variables are set, without printing values. If one is missing: `BLOCKED`. Run `.venv/bin/python -m tests.live_checks`, and save the output in `live-checks.md`.
 6. Next to each criterion write passed or failed in English, with the quote that shows it. If one failed: fix the system prompt and run all of them again, up to two rounds, and then `DONE_WITH_CONCERNS`. If the quota is used up: `BLOCKED`, without retrying in a loop. Commit.
 
+**Follow-up approved by the user (2026-12-29):** the output rules in the system prompt now try to prevent cut-off answers, and the live checks have an 8th message, a made-up card that is not in the prompt. See `live-checks.md`.
+
 ### Task 7: Chat page and browser checks
 
 **Covers:** 6, 9 (the message on the page), 16, 17, 18, 19, 29

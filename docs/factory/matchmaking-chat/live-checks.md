@@ -41,7 +41,7 @@ Text check of that one answer: it isn't cut off, and it has no double quotation 
 
 ## Extra check: unseen card (not a spec criterion)
 
-Written before the runs that include it. The card is made up. It isn't in the system prompt, and it shares no phrases with the prompt's examples. Single trait words from the method's table, such as "deep", do appear in it, because they are the signs.
+Written before the runs that include it. The card is made up. It isn't in the system prompt, and it shares no phrases with the prompt's examples. Single trait words from the method's table, such as "deep", do appear in it, because they are the signs. Two of its sentences also closely paraphrase the method text in the prompt (things that do the person's heart good, and knowing what is good for them), so this is an easy water card. Note added in review, after the runs; no answer to this card had been received.
 
 **Expected primary energy: water.** The method asks for at least two water signs, and the card has all four:
 
