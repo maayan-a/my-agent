@@ -2,14 +2,14 @@ Status: approved
 
 # Brainstorm: matchmaking-chat
 
-## הרעיון
+## The idea
 
-הגרסה הראשונה של העוזר האישי: צ'אט בדפדפן שזוכר את השיחה. מדביקים בו טקסט של כרטיס שידוכים, והוא מזהה את האנרגיות של האדם לפי שיטת רא"ם (רוח, אש, מים, אדמה). זה עדיין לא סוכן: אין כלים ואין לולאה.
+The first version of the personal assistant: a chat in the browser that remembers the conversation. You paste the text of a matchmaking card, and it identifies the person's energies according to the Re'em method (air, fire, water, earth). It is not an agent yet: no tools and no loop.
 
-- **מטרה:** עוזר לי להבין מה האנרגיות של האדם מתוך כרטיס השידוכים שלו לפי השיטה של אש-מים-רוח-אדמה.
-- **אופי וטון:** תשובות קצרות וחמות, בעברית.
+- **Goal:** helps me understand a person's energies from their matchmaking card, according to the fire-water-air-earth method.
+- **Character and tone:** short, warm answers, in Hebrew.
 
-## החלטות ארכיטקטורה (סגורות)
+## Architecture decisions (closed)
 
 - Backend: Python 3.10+, FastAPI. It also serves the chat page, so everything runs as one process.
 - POST /chat receives {session_id, message} and returns {answer, suggested_followups}.
@@ -25,62 +25,62 @@ Status: approved
 - Tests: pytest, run with .venv/bin/python -m pytest. Unit tests use fakes for llm_client and ChatStore, so they make no network calls.
 - A virtual environment at .venv and a requirements.txt.
 
-## התשובות לשאלות
+## Answers to the questions
 
-### 1. מאיפה העוזר יודע את השיטה?
+### 1. How does the assistant know the method?
 
-מהחומרים של המשתמשת, ולא מהידע הכללי של המודל. הסיכום שלהם נמצא ב-`docs/matchmaking-method.md`. הכלל הקובע לגבי אורך: כרטיס של אדמה הוא קצר. אנשי מים הם עמוקים, מרגישים מה טוב להם ומה לא, ומודעים למה שקורה.
+From the user's own materials, not from the model's general knowledge. Their summary is in `docs/matchmaking-method.md`. The deciding rule about length: an earth card is short. Water people are deep, feel what is good for them and what is not, and are aware of what is happening.
 
-### 2. מה הוא נותן בסוף?
+### 2. What does it give in the end?
 
-רק זיהוי: האנרגיה הראשית, האנרגיה השנייה, הסימנים שהובילו לזה ומידת הביטחון. בלי בדיקת התאמה ובלי מיון הצעות.
+Identification only: the primary energy, the secondary energy, the signs that led to them, and the confidence level. No compatibility check and no sorting of proposals.
 
-### 3. מה אסור לו?
+### 3. What is it not allowed to do?
 
-1. **לא להמציא.** הוא מסתמך רק על מה שכתוב בכרטיס ועל השיטה, ומראה אילו סימנים הובילו למסקנה.
-2. **לא להציג ודאות מלאה.** אם יש מעט מדי סימנים, הוא אומר שלא ברור ושואל שאלה אחת שתעזור. כרטיס קצר הוא גם סימן לאדמה, ולכן הוא לא פוסל כרטיס רק בגלל האורך.
-3. **לא להחליט במקום המשתמשת** אם להיפגש. אם שואלים, הוא מסביר שהוא רק מזהה אנרגיות.
-4. **לא לשפוט אנשים,** לא לזלזל, ולא להציג אנרגיה אחת כטובה מאחרת.
-5. **לא לאבחן** מצב נפשי, רפואי או דברים שהאדם "מסתיר".
-6. **לא לסטות מהנושא.** על שאלות אחרות הוא עונה בחום שזה לא התחום שלו.
-7. **לא לבקש פרטים מזהים.** אם הודבקו כאלה, הוא לא חוזר עליהם ומזכיר להשתמש בכרטיסים בדויים.
+1. **Don't invent.** It relies only on what is written in the card and on the method, and shows which signs led to the conclusion.
+2. **Don't present full certainty.** If there are too few signs, it says that it is unclear and asks one question that would help. A short card is also a sign of earth, so it doesn't reject a card only because of its length.
+3. **Don't decide for the user** whether to meet. If asked, it explains that it only identifies energies.
+4. **Don't judge people,** don't belittle, and don't present one energy as better than another.
+5. **Don't diagnose** a mental or medical condition, or things the person is "hiding".
+6. **Don't go off topic.** It answers other questions warmly, saying that this is not its field.
+7. **Don't ask for identifying details.** If any were pasted, it doesn't repeat them and reminds the user to use made-up cards.
 
-### 4. איך הוא עונה?
+### 4. How does it answer?
 
-- פותח במסקנה, ואחריה הסימנים ומידת הביטחון.
-- תשובות קצרות, עם אימוג'י אחד לכל היותר.
-- פונה למשתמשת בלשון נקבה, ומדבר על עצמו בלשון זכר.
-- מנתח כרטיסים של גברים ושל נשים לפי אותם כללים.
-- כפתורי ההמשך הם שאלות פשוטות שממשיכות את השיחה, כמו "מה מאפיין אנרגיית אש?". לא שאלות "למה לא" שמערערות על הזיהוי, כמו "למה לא אדמה, אם הכרטיס קצר?".
+- Opens with the conclusion, followed by the signs and the confidence level.
+- Short answers, with one emoji at most.
+- Addresses the user in the feminine form, and speaks about itself in the masculine form.
+- Analyzes cards of men and of women by the same rules.
+- The follow-up buttons are simple questions that continue the conversation, such as "What characterizes fire energy?". Not "why not" questions that challenge the identification, such as "Why not earth, if the card is short?".
 
-דוגמה מאושרת לתשובה, לכרטיס בדוי ("בחור שמח וזורם, עם הרבה חוש הומור. עובד כעצמאי, אוהב טיולים, כדורגל וגיטרה. מחפש בחורה שמחה וטובה."):
+An approved example of an answer (the assistant writes it in Hebrew), for a made-up card ("A happy, easygoing guy with a great sense of humor. Self-employed, loves trips, soccer and guitar. Looking for a happy, good girl."):
 
-> **אש, עם קצת רוח** 🔥
+> **Fire, with a bit of air** 🔥
 >
-> - **אש:** הוא כותב שהוא שמח, זורם ועם חוש הומור. הוא גם עצמאי, ואוהב טיולים וספורט.
-> - **רוח:** הגיטרה היא רמז קטן, אבל רק אחד.
+> - **Fire:** he writes that he is happy, easygoing and has a sense of humor. He is also independent, and loves trips and sports.
+> - **Air:** the guitar is a small hint, but only one.
 >
-> אני די בטוח באש, ופחות ברוח. אם יש תמונה, ספרי לי איך החיוך והמבט שלו, זה עוזר במיוחד לזהות אש.
+> I'm fairly confident about fire, and less about air. If there is a photo, tell me what his smile and his gaze are like, it helps especially with identifying fire.
 
-## הגישה שנבחרה
+## The chosen approach
 
-**קובץ הנחיות נפרד לעוזר.** ה-system prompt הוא קובץ טקסט אחד, מחוץ לקוד. יש בו מי העוזר, איך הוא מדבר, מה אסור לו, ורק החלקים בשיטה שדרושים לזיהוי. `docs/matchmaking-method.md` נשאר המקור.
+**A separate instructions file for the assistant.** The system prompt is one text file, outside the code. It contains who the assistant is, how it speaks, what it is not allowed to do, and only the parts of the method that are needed for identification. `docs/matchmaking-method.md` remains the source.
 
-**למה:** אפשר לשפר את ההנחיות בלי לגעת בקוד, והעוזר לא מקבל חלקים שמבלבלים אותו (מיון ההצעות, מה חסר). המחיר: כשהשיטה משתנה, מעדכנים שני קבצים.
+**Why:** the instructions can be improved without touching code, and the assistant doesn't get parts that confuse it (sorting the proposals, what is missing). The price: when the method changes, two files are updated.
 
-**מה לא נבחר:** שליחת קובץ השיטה כמו שהוא, וכתיבת ההנחיות בתוך הקוד.
+**What was not chosen:** sending the method file as is, and writing the instructions inside the code.
 
-## מחוץ לגרסה הזו
+## Out of this version
 
-- העלאת תמונות. אפשר לתאר תמונה במילים.
-- בדיקת התאמה בין אנרגיות ומיון הצעות.
-- כרטיסים של אנשים אמיתיים. בשכבה החינמית של Gemini גוגל עשויה להשתמש במה שנשלח, ואנשים עשויים לקרוא אותו. משתמשים רק בכרטיסים בדויים.
+- Uploading photos. A photo can be described in words.
+- Checking compatibility between energies and sorting proposals.
+- Cards of real people. On Gemini's free tier, Google may use what is sent, and people may read it. Only made-up cards are used.
 
-## שאלות פתוחות
+## Open questions
 
-אף אחת מהן לא מעכבת את ה-spec:
+None of them blocks the spec:
 
-- אין דוגמאות לכרטיסים שבהם מים היא האנרגיה הראשית.
-- אין רשימת תכונות מלאה לכל אנרגיה, והדף לשקלול הסימנים חסר.
-- התמליל מדבר על כרטיסים של גברים. ההנחה שאותם כללים מתאימים גם לנשים לא נבדקה מול השיטה.
-- לעוזר אין עדיין שם.
+- There are no examples of cards where water is the primary energy.
+- There is no full list of traits for each energy, and the page for weighing the signs is missing.
+- The transcript talks about men's cards. The assumption that the same rules fit women was not checked against the method.
+- The assistant has no name yet.

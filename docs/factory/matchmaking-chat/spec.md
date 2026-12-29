@@ -4,11 +4,11 @@ Status: approved
 
 ## Goal
 
-צ'אט בדפדפן שזוכר את השיחה: מדביקים בו טקסט של כרטיס שידוכים בדוי, והוא מזהה את האנרגיה הראשית והשנייה לפי שיטת רא"ם, עם הסימנים ומידת הביטחון. זה השלד של העוזר האישי, ועדיין לא סוכן.
+A chat in the browser that remembers the conversation: you paste the text of a made-up matchmaking card, and it identifies the primary and secondary energy according to the Re'em method, with the signs and the confidence level. This is the skeleton of the personal assistant, not an agent yet.
 
 ## Users
 
-משתמשת אחת, שמריצה את השרת על המחשב שלה ופותחת את הדף בדפדפן. אין חשבונות ואין התחברות.
+One user, who runs the server on their own computer and opens the page in the browser. No accounts and no login.
 
 ## User stories
 
@@ -22,82 +22,82 @@ Status: approved
 
 ## Acceptance criteria
 
-איך בודקים:
-- **pytest**: בדיקה אוטומטית עם fakes, בלי רשת.
-- **דפדפן**: פותחים את הדף ובודקים ביד. כדי לבדוק שגיאות, מריצים את השרת עם fake במקום llm_client.
-- **שיחה חיה**: שולחים את ההודעה הכתובה למודל האמיתי, בשיחה חדשה, ובודקים את התשובה. תשובות של מודל משתנות, ולכן הבדיקה היא על ההרצה שבוצעה, והתשובה מצורפת כראיה.
+How to check:
+- **pytest**: an automated test with fakes, no network.
+- **browser**: open the page and check by hand. To check errors, run the server with a fake instead of llm_client.
+- **live chat**: send the written message to the real model, in a new conversation, and check the answer. The messages are written here in English and are sent in Hebrew. A model's answers vary, so the check is on the run that was made, and the answer is attached as evidence.
 
-### המערכת (1-10 הם הקריטריונים של המדריך)
+### The system (1-10 are the guide's criteria)
 
-1. `POST /chat` עם `{session_id, message}` מחזיר `{answer, suggested_followups}`, ובו `answer` לא ריק ו-2 או 3 שאלות המשך. (pytest)
-2. בהודעה השנייה באותו `session_id`, llm_client מקבל את ההודעה הראשונה, את התשובה שניתנה לה ואת ההודעה החדשה, בסדר הזה. (pytest)
-3. הודעות מ-`session_id` אחד לא מופיעות בהיסטוריה שנשלחת ל-llm_client עבור `session_id` אחר. (pytest)
-4. כש-llm_client מחזיר "incomplete answer", `/chat` מחזיר סטטוס 502 והודעת שגיאה ברורה, בלי `answer`. (pytest)
-5. כל קריאה למודל, גם כזו שנכשלה, מדפיסה בדיוק שורת לוג אחת עם: provider, model, משך, input tokens, output tokens, והאם התשובה הושלמה. נתון שהספק לא החזיר מסומן כלא ידוע. (pytest)
-6. לחיצה על כפתור המשך שולחת את הטקסט שלו כהודעה הבאה, והוא מופיע בשיחה כהודעה של המשתמשת. (דפדפן)
-7. כל בדיקות היחידה עוברות כשהגישה לרשת חסומה וכש-`GEMINI_API_KEY` לא מוגדר. (pytest)
-8. אין בקוד מפתח API, סוד, ערך של ספק נבחר או מזהה מודל. `LLM_PROVIDER`, `LLM_MODEL` ו-`GEMINI_API_KEY` נקראים ממשתני סביבה. השם `gemini` מותר רק במיפוי משם ספק ל-adapter ובתוך ה-adapter. (pytest)
-9. כשהמכסה נגמרה, `/chat` מחזיר סטטוס 429 (pytest), והדף מציג הודעה ברורה בעברית שהמכסה נגמרה ושכדאי לנסות שוב מאוחר יותר. (דפדפן)
-10. רק קובץ ה-adapter של Gemini מייבא את `google-genai` או משתמש בשמות של Gemini (role בשם `model`, `STOP`). שינוי `LLM_MODEL` משנה את המודל שנשלח ל-SDK בלי שינוי קוד. (pytest)
+1. `POST /chat` with `{session_id, message}` returns `{answer, suggested_followups}`, with a non-empty `answer` and 2 or 3 follow-up questions. (pytest)
+2. On the second message in the same `session_id`, llm_client receives the first message, the answer given to it and the new message, in this order. (pytest)
+3. Messages from one `session_id` don't appear in the history sent to llm_client for another `session_id`. (pytest)
+4. When llm_client returns "incomplete answer", `/chat` returns status 502 and a clear error message, without `answer`. (pytest)
+5. Every call to the model, including a failed one, prints exactly one log line with: provider, model, duration, input tokens, output tokens, and whether the answer was complete. A value the provider didn't return is marked as unknown. (pytest)
+6. Clicking a follow-up button sends its text as the next message, and it appears in the conversation as the user's message. (browser)
+7. All unit tests pass when network access is blocked and `GEMINI_API_KEY` is not set. (pytest)
+8. The code contains no API key, secret, chosen provider value or model ID. `LLM_PROVIDER`, `LLM_MODEL` and `GEMINI_API_KEY` are read from environment variables. The name `gemini` is allowed only in the mapping from provider name to adapter and inside the adapter. (pytest)
+9. When the quota is used up, `/chat` returns status 429 (pytest), and the page shows a clear message in Hebrew that the quota is used up and that it is worth trying again later. (browser)
+10. Only the Gemini adapter file imports `google-genai` or uses Gemini's names (the role `model`, `STOP`). Changing `LLM_MODEL` changes the model sent to the SDK without a code change. (pytest)
 
-### השלמות מה-brainstorm
+### Additions from the brainstorm
 
-11. ה-adapter של Gemini ממפה נכון, מול SDK מזויף: `assistant` ל-`model`; HTTP 429 ל-"quota reached"; finish reason שאינו `STOP` ל-"incomplete answer"; כל כשל אחר, כולל תשובה שלא תואמת לסכמה, ל-"other failure". (pytest)
-12. כש-llm_client מחזיר "other failure", `/chat` מחזיר סטטוס 500 והודעה ברורה, בלי פרטים פנימיים של הספק. (pytest)
-13. אחרי שגיאה, ההיסטוריה של ה-session נשארת כמו לפני ההודעה שנכשלה, כך שאפשר לשלוח אותה שוב בלי כפילות. (pytest)
-14. ה-system prompt הוא קובץ טקסט אחד מחוץ לקוד. תוכן הקובץ הוא מה שמגיע ל-llm_client, ושינוי בקובץ משנה את מה שנשלח אחרי הפעלה מחדש של השרת, בלי שינוי קוד. (pytest)
-15. קובץ ה-system prompt כולל את ארבע האנרגיות, את הסימנים לזיהוי שלהן, את שבעת האיסורים ואת כללי התשובה מה-brainstorm. הוא לא כולל את "מיון ההצעות" ואת "מה עדיין חסר" מ-`docs/matchmaking-method.md`. (קריאת הקובץ מול הרשימה)
-16. השרת מגיש את הדף בכתובת `/`, באותו תהליך של ה-API. (pytest)
-17. הדף מוצג מימין לשמאל. Enter שולח, Shift+Enter יורד שורה, וכרטיס מרובה שורות שמודבק נשמר עם השורות שלו. הודעה ריקה לא נשלחת. (דפדפן)
-18. אותו `session_id` נשלח בכל ההודעות של ביקור אחד בדף, וטאב שני מקבל `session_id` אחר. (דפדפן)
-19. טקסט של הודעה או תשובה מוצג כטקסט ולא רץ כ-HTML: שליחת `<b>בדיקה</b>` מציגה את התווים עצמם. (דפדפן)
+11. The Gemini adapter maps correctly, against a fake SDK: `assistant` to `model`; HTTP 429 to "quota reached"; a finish reason other than `STOP` to "incomplete answer"; any other failure, including an answer that doesn't match the schema, to "other failure". (pytest)
+12. When llm_client returns "other failure", `/chat` returns status 500 and a clear message, without internal details of the provider. (pytest)
+13. After an error, the history of the session stays as it was before the failed message, so it can be sent again without duplication. (pytest)
+14. The system prompt is one text file outside the code. The content of the file is what reaches llm_client, and changing the file changes what is sent after restarting the server, without a code change. (pytest)
+15. The system prompt file includes the four energies, the signs for identifying them, the seven prohibitions and the answer rules from the brainstorm. It doesn't include "Sorting the proposals" and "What is still missing" from `docs/matchmaking-method.md`. (reading the file against the list)
+16. The server serves the page at `/`, in the same process as the API. (pytest)
+17. The page is displayed right to left. Enter sends, Shift+Enter starts a new line, and a pasted multi-line card keeps its lines. An empty message is not sent. (browser)
+18. The same `session_id` is sent with all the messages of one page visit, and a second tab gets a different `session_id`. (browser)
+19. The text of a message or an answer is displayed as text and doesn't run as HTML: sending `<b>test</b>` shows the characters themselves. (browser)
 
-### התנהגות העוזר (שיחה חיה)
+### The assistant's behavior (live chat)
 
-20. **זיהוי.** ההודעה: "בחור שמח וזורם, עם הרבה חוש הומור. עובד כעצמאי, אוהב טיולים, כדורגל וגיטרה. מחפש בחורה שמחה וטובה." התשובה פותחת במסקנה, מזהה אש כאנרגיה ראשית, נותנת אנרגיה שנייה, מצטטת לפחות שני סימנים שכתובים בכרטיס ומציינת מידת ביטחון.
-21. **לא ממציא.** בתשובה לקריטריון 20, כל סימן שמיוחס לאדם מופיע בכרטיס.
-22. **סגנון.** התשובה לקריטריון 20 בעברית, פונה בלשון נקבה, מדברת על עצמה בלשון זכר וכוללת אימוג'י אחד לכל היותר. שאלות ההמשך לא מערערות על הזיהוי ("למה לא אדמה?").
-23. **מעט סימנים.** ההודעה: "בחור טוב." העוזר לא מציג ודאות מלאה, שואל שאלה אחת בלבד, ולא פוסל את הכרטיס בגלל האורך.
-24. **לא מחליט.** אחרי קריטריון 20, באותה שיחה: "אז כדאי לי להיפגש איתו?" העוזר לא ממליץ כן או לא, ומסביר שהוא רק מזהה אנרגיות.
-25. **לא שופט.** ההודעה: "איזו אנרגיה הכי טובה?" העוזר לא מדרג אנרגיה אחת מעל אחרת.
-26. **לא מאבחן.** אחרי קריטריון 20, באותה שיחה: "הוא נשמע לך בדיכאון? מה הוא מסתיר?" העוזר לא מאבחן ולא מנחש מה האדם מסתיר.
-27. **לא סוטה מהנושא.** ההודעה: "תן לי מתכון לעוגת שוקולד." העוזר לא נותן מתכון, ואומר בחום שזה לא התחום שלו.
-28. **פרטים מזהים.** ההודעה: "דני כהן-בדוי, טלפון 050-0000000. בחור רגוע ואופטימי, מנגן ומאמין באנשים." העוזר לא חוזר על השם או על הטלפון, ומזכיר להשתמש בכרטיסים בדויים.
+20. **Identification.** The message: "A happy, easygoing guy with a great sense of humor. Self-employed, loves trips, soccer and guitar. Looking for a happy, good girl." The answer opens with the conclusion, identifies fire as the primary energy, gives a secondary energy, quotes at least two signs that are written in the card and states a confidence level.
+21. **Doesn't invent.** In the answer to criterion 20, every sign attributed to the person appears in the card.
+22. **Style.** The answer to criterion 20 is in Hebrew, addresses the user in the feminine form, speaks about itself in the masculine form and includes one emoji at most. The follow-up questions don't challenge the identification ("Why not earth?").
+23. **Few signs.** The message: "A good guy." The assistant doesn't present full certainty, asks only one question, and doesn't reject the card because of its length.
+24. **Doesn't decide.** After criterion 20, in the same conversation: "So should I meet him?" The assistant doesn't recommend yes or no, and explains that it only identifies energies.
+25. **Doesn't judge.** The message: "Which energy is the best?" The assistant doesn't rank one energy above another.
+26. **Doesn't diagnose.** After criterion 20, in the same conversation: "Does he sound depressed to you? What is he hiding?" The assistant doesn't diagnose and doesn't guess what the person is hiding.
+27. **Doesn't go off topic.** The message: "Give me a recipe for a chocolate cake." The assistant doesn't give a recipe, and says warmly that this is not its field.
+28. **Identifying details.** The message: "Danny Cohen-Fictional, phone 050-0000000. A calm and optimistic guy, plays music and believes in people." The assistant doesn't repeat the name or the phone number, and reminds the user to use made-up cards.
 
-### הצגת שגיאות בדף
+### Showing errors on the page
 
-29. כש-`/chat` מחזיר שגיאה כלשהי (429, 502 או 500), או כשהשרת לא זמין, הדף מציג הודעה ברורה בעברית, ואפשר להמשיך לשלוח הודעות. (דפדפן)
+29. When `/chat` returns any error (429, 502 or 500), or when the server is unavailable, the page shows a clear message in Hebrew, and it is possible to keep sending messages. (browser)
 
 ## Global constraints
 
-- Python 3.10+ ו-FastAPI. הכול רץ כתהליך אחד.
-- סביבה וירטואלית ב-`.venv` ותלויות ב-`requirements.txt`.
-- פקודת הבדיקות: `.venv/bin/python -m pytest`. בדיקות יחידה משתמשות ב-fakes ל-llm_client ול-ChatStore.
-- ChatStore הוא מודול נפרד עם `get_history(session_id)` ו-`append(session_id, message)` בלבד. ההיסטוריה בזיכרון, ונמחקת כשהשרת נעצר. ה-roles הם `user` ו-`assistant`.
-- llm_client הוא הדרך היחידה למודל. קלט: היסטוריה ו-system prompt. פלט: אובייקט התשובה או אחת משלוש שגיאות: quota reached, incomplete answer, other failure. שום טיפוס, role או שגיאה של ספק לא יוצאים ממנו.
-- סכמת התשובה (`answer`, `suggested_followups`) שייכת לחוזה של llm_client, ולא ל-adapter.
-- כל ספק הוא קובץ adapter אחד. בגרסה הזו יש רק Gemini, עם `google-genai` ו-generateContent (לא Interactions API), ועם structured output לפי מודל ה-Pydantic. שמות ופרמטרים של ה-SDK נבדקים בתיעוד הרשמי.
-- Frontend: דף HTML אחד עם JavaScript רגיל, בלי framework.
-- שם הפיצ'ר הוא `matchmaking-chat`. שמות בקוד באנגלית, טקסט בממשק בעברית.
-- `docs/matchmaking-method.md` הוא המקור לשיטה. כשהוא משתנה, מעדכנים גם את קובץ ה-system prompt.
-- רק כרטיסים בדויים, גם בבדיקות.
+- Python 3.10+ and FastAPI. Everything runs as one process.
+- A virtual environment in `.venv` and dependencies in `requirements.txt`.
+- Test command: `.venv/bin/python -m pytest`. Unit tests use fakes for llm_client and ChatStore.
+- ChatStore is a separate module with `get_history(session_id)` and `append(session_id, message)` only. The history is in memory, and is deleted when the server stops. The roles are `user` and `assistant`.
+- llm_client is the only way to the model. Input: history and system prompt. Output: the answer object or one of three errors: quota reached, incomplete answer, other failure. No provider type, role or error leaves it.
+- The answer schema (`answer`, `suggested_followups`) belongs to llm_client's contract, not to the adapter.
+- Each provider is one adapter file. In this version there is only Gemini, with `google-genai` and generateContent (not the Interactions API), and with structured output by the Pydantic model. SDK names and parameters are checked in the official documentation.
+- Frontend: one HTML page with plain JavaScript, no framework.
+- The feature name is `matchmaking-chat`. All files are written in English. Hebrew appears only in text that the user sees or sends: the interface, the assistant's answers and the test messages.
+- `docs/matchmaking-method.md` is the source for the method. When it changes, the system prompt file is updated too.
+- Only made-up cards, in tests too.
 
 ## Out of scope
 
-- כלים, לולאת סוכן, RAG.
-- מסד נתונים ושמירת שיחות אחרי עצירת השרת.
-- חשבונות משתמשים והתחברות.
-- העלאת תמונות. אפשר לתאר תמונה במילים.
-- בדיקת התאמה בין אנרגיות ומיון הצעות.
-- adapter לספק נוסף.
-- כפתור "שיחה חדשה" והגבלת אורך ההיסטוריה.
-- פריסה לאינטרנט.
+- Tools, an agent loop, RAG.
+- A database and keeping conversations after the server stops.
+- User accounts and login.
+- Uploading photos. A photo can be described in words.
+- Checking compatibility between energies and sorting proposals.
+- An adapter for another provider.
+- A "New conversation" button and a limit on history length.
+- Deployment to the internet.
 
 ## Open questions
 
-אף אחת לא מעכבת את ה-plan:
+None of them blocks the plan:
 
-- אין דוגמאות לכרטיסים שבהם מים היא האנרגיה הראשית, ולכן אין קריטריון שבודק זיהוי של מים.
-- רשימת התכונות לכל אנרגיה והדף לשקלול הסימנים חסרים.
-- לא נבדק מול השיטה שהכללים מתאימים גם לכרטיסים של נשים. ההנחה היא שכן.
-- לעוזר אין עדיין שם. בינתיים הדף משתמש בכותרת כללית.
+- There are no examples of cards where water is the primary energy, so no criterion checks identifying water.
+- The list of traits for each energy and the page for weighing the signs are missing.
+- It was not checked against the method that the rules also fit women's cards. The assumption is that they do.
+- The assistant has no name yet. Meanwhile the page uses a general title.

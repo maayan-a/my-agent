@@ -1,83 +1,85 @@
-# שיטת רא"ם: זיהוי אנרגיות מכרטיס שידוכים
+# The Re'em method: identifying energies from a matchmaking card
 
-סיכום של תמליל סרטוני "איך לסנן הצעות" של המרכז למציאת זוגיות. הכללים מגיעים מהתמליל בלבד, והדוגמאות מקובץ נפרד של כרטיסים מסווגים.
+A summary of the transcript of the "How to filter proposals" videos by the Center for Finding a Relationship. The rules come only from the transcript, and the examples from a separate file of classified cards.
 
-## עקרונות
+The four energies, with their Hebrew names: water (mayim), earth (adama), air (ruach), fire (esh).
 
-- המטרה היא לבדוק אם יש התאמה בסיסית ברמת האנרגיות, ולא להחליט אם להיפגש או אם "הוא עושה לי את זה".
-- מסתכלים במבט על: איך הכרטיס כתוב ואיזו אווירה הוא משדר, ולא רק מה כתוב בו. לא מקבלים כל מילה כפשוטה.
-- משקללים את כל הסימנים יחד. סימן אחד לא מספיק.
-- זה לא מדע מדויק, ויש יוצאי דופן. המסקנה היא בערבון מוגבל.
-- עובדים עם הטקסט המקורי שהבחור כתב, ולא עם תיאור של מישהו אחר.
+## Principles
 
-## מה בודקים בכרטיס
+- The goal is to check whether there is a basic match at the level of energies, not to decide whether to meet or whether "he does it for me".
+- Look at the big picture: how the card is written and what atmosphere it gives off, not only what is written in it. Don't take every word at face value.
+- Weigh all the signs together. One sign is not enough.
+- This is not an exact science, and there are exceptions. The conclusion is tentative.
+- Work with the original text that the guy wrote, not with someone else's description.
 
-1. אורך הכרטיס
-2. התכונות שהוא כותב על עצמו
-3. החלק "מה אני מחפש", ובעיקר מה הוא אומר על הכותב
-4. ערך מוסף: תחביבים, עיסוקים ודברים שעושים לו טוב
+## What to check in the card
 
-| | מים | אדמה | רוח | אש |
+1. The length of the card
+2. The traits he writes about himself
+3. The "What I'm looking for" part, and mainly what it says about the writer
+4. Added value: hobbies, occupations and things that make him feel good
+
+| | Water | Earth | Air | Fire |
 |---|---|---|---|---|
-| **אורך** | ארוך ומפורט מאוד | תמציתי, לרוב קצר מדי | ממוצע, לפעמים קצת ארוך או קצת קצר | קצר יחסית, אבל לא כמו אדמה; לפעמים ממוצע |
-| **תכונות** | הרבה מילים כמו עמוק, קשוב, רגיש | 0-5 תכונות, רובן של אדמה או של האנרגיה השנייה | אופטימי, רוחני, רגוע; הרבה תכונות, בכתיבה משתפכת | שמח, זורם, בעל חוש הומור, חרוץ |
-| **מה אני מחפש** | מפורט ועקבי, בדגש על תכונות אופי (לרוב של מים, עם קצת רוח או אש) | כללי מאוד ("בחורה טובה") או טכני (גיל, גובה, סטטוס) | בערך באותו סגנון שבו הוא כותב על עצמו | קצר יחסית, טכני, עם אלמנטים של אש |
-| **ערך מוסף** | תחביבים ודברים שעושים לו טוב על הלב | כמעט לא מזכיר מה הוא אוהב | הרבה פעמים מנגן; משתמש במילים אוהב, מאמין, שואף, מתחבר | עושה המון ביום-יום, לפעמים עצמאי; טיולים, ספורט, אקסטרים |
+| **Length** | Long and very detailed | Concise, usually too short | Average, sometimes a bit long or a bit short | Relatively short, but not like earth; sometimes average |
+| **Traits** | Many words such as deep, attentive, sensitive | 0-5 traits, most of them of earth or of the secondary energy | Optimistic, spiritual, calm; many traits, in flowing writing | Happy, easygoing, has a sense of humor, hardworking |
+| **What I'm looking for** | Detailed and consistent, with an emphasis on character traits (usually of water, with a bit of air or fire) | Very general ("a good girl") or technical (age, height, status) | In roughly the same style in which he writes about himself | Relatively short, technical, with elements of fire |
+| **Added value** | Hobbies and things that do his heart good | Hardly mentions what he loves | Often plays music; uses the words love, believe, aspire, connect | Does a lot day to day, sometimes self-employed; trips, sports, extreme |
 
-דגשים:
+Notes:
 
-- **מים:** כדי לזהות הרבה מים, צריכים להתקיים לפחות שני סימנים מהטבלה.
-- **מים, אופי (הוסיפה המשתמשת):** אנשים עמוקים, שמרגישים מה טוב להם ומה לא, ומודעים למה שקורה.
-- **אדמה:** על הפרטים הטכניים יש מילים בודדות, ועל האופי ומה שהוא מחפש יש בדרך כלל עד 3 משפטים. מיעוט המידע הוא בעצמו סימן.
-- **אש:** הכי קשה לזהות מהכרטיס, כי אין סימנים ברורים. התמונה עוזרת כאן יותר.
+- **Water:** to identify a lot of water, at least two signs from the table must be present.
+- **Water, character (added by the user):** deep people, who feel what is good for them and what is not, and are aware of what is happening.
+- **Earth:** there are only a few words on the technical details, and usually up to 3 sentences on the character and on what he is looking for. The lack of information is itself a sign.
+- **Fire:** the hardest to identify from the card, because there are no clear signs. The photo helps more here.
 
-## אנרגיה ראשית ואנרגיה שנייה
+## Primary energy and secondary energy
 
-1. קודם מזהים את האנרגיה הראשית, שהיא בדרך כלל הבולטת ביותר.
-2. אחר כך מחפשים את השנייה, בעיקר לפי תכונות אופי שלא שייכות לראשית. הסימנים שלה יופיעו גם בשאר האלמנטים, אבל יבלטו פחות.
+1. First identify the primary energy, which is usually the most prominent one.
+2. Then look for the secondary one, mainly by character traits that don't belong to the primary. Its signs will also appear in the other elements, but will stand out less.
 
-## מה בודקים בתמונה
+## What to check in the photo
 
-תמונה מראה זווית אחת, ולכן מזהים בה רק את האנרגיה הדומיננטית ביותר ומצרפים אותה למבט הכולל.
+A photo shows one angle, so identify only the most dominant energy in it and add it to the overall view.
 
-| | מים | אדמה | רוח | אש |
+| | Water | Earth | Air | Fire |
 |---|---|---|---|---|
-| **חיוך** | קטן או בלי חיוך | קטן או בלי חיוך | גדול בדרך כלל, לפעמים ממוצע | גדול בדרך כלל |
-| **מבט** | עמוק וחודר, ממוקד בעדשה | בוהה לכיוון המצלמה | נעים, חולמני או מהרהר | עיניים צוחקות או יוקדות וקורנות |
-| **כיוון הפנים** | לרוב אל המצלמה | לא צוין (המבט לכיוון המצלמה) | לרוב לא אל המצלמה, אלא אל מי שמאחוריה או לכיוון אחר | לרוב אל המצלמה, מביעות רגש וחום |
+| **Smile** | Small or no smile | Small or no smile | Usually big, sometimes average | Usually big |
+| **Gaze** | Deep and penetrating, focused on the lens | Stares toward the camera | Pleasant, dreamy or pensive | Eyes that laugh, or blaze and glow |
+| **Direction of the face** | Usually toward the camera | Not stated (the gaze is toward the camera) | Usually not toward the camera, but toward whoever is behind it or in another direction | Usually toward the camera, expressing emotion and warmth |
 
-- **אדמה:** הרבה פעמים סלפי, באיכות לא גבוהה.
-- מהרקע ומהאביזרים לא כדאי להסיק הרבה.
+- **Earth:** often a selfie, not in high quality.
+- It is not worth concluding much from the background and the accessories.
 
-## מיון ההצעות
+## Sorting the proposals
 
-ההתאמה נבדקת מול האנרגיות הדומיננטיות שמחפשים אצל בן הזוג.
+The match is checked against the dominant energies that you are looking for in a partner.
 
-- **לא מתאימה:** אומרים לא.
-- **לא ברורה:** שומרים בהמתנה, וחוזרים אליה אם אין הצעות טובות יותר.
-- **נראית מתאימה:** מתמקדים בה, ומתחילים מההצעה שהכי מתחברים אליה.
+- **Not a match:** say no.
+- **Unclear:** keep it on hold, and come back to it if there are no better proposals.
+- **Looks like a match:** focus on it, and start with the proposal you connect with the most.
 
-## דוגמאות מכרטיסים מסווגים
+## Examples from classified cards
 
-מקור: קובץ של 15 כרטיסים שכבר סווגו לפי אנרגיה ראשית, אנרגיה שנייה וסגנון. כאן מופיעות רק תכונות חוזרות, בלי ציטוטים מלאים. המדגם קטן, ולכן אלה דוגמאות ולא כללים.
+Source: a file of 15 cards already classified by primary energy, secondary energy and style. Only recurring traits appear here, without full quotes. The sample is small, so these are examples and not rules.
 
-| סיווג (ראשית-שנייה-סגנון) | כרטיסים | תכונות וסימנים שהופיעו | מה הם מחפשים | מילים בכרטיס |
+| Classification (primary-secondary-style) | Cards | Traits and signs that appeared | What they are looking for | Words in the card |
 |---|---|---|---|---|
-| **אש-רוח-אנרגטי** | 3 גברים | חרוץ, חוש הומור, מצחיק, שמח, שאפתן, חייכן, משפחתי; כושר, חברים, טיולים | אנרגטית, שמחת חיים, לב טוב, עבודה מסודרת; גם צנועה ושקטה | 83-92 |
-| **רוח-אש-ספונטני** | 7 נשים | חברותית, אופטימית, שמחת חיים, נתינה, אוהבת לעזור, משפחתית, חייכנית; טיולים, מוזיקה, התנדבות | אופטימי, ספונטני, לב רחב, רגיש, מכיל, זורם, שמחת חיים | 61-95 |
-| **רוח-מים-רגיש** | 2 נשים | שואפת להתקדם, עדינה, חושבת לעומק, רגישה, מכילה, יצירתית, תקשורתית; קריאה, ציור, טבע | מפורט: חשיבה עמוקה, עדין, רגיש, תקשורתי, שואף לצמוח | 109-110 |
-| **רוח-אדמה-יציב** | 2 נשים | אופטימית, אכפתית, בעלת שאיפות, סבלנית, כנה, שומרת על גבולות; ספרים, ים, ספורט | יודע מה הוא רוצה, בסיס יציב, בוגר, בעל שאיפות | 132-141 |
-| **אדמה-רוח-יציב** | גבר אחד | שכלתני, חרוץ, אחראי, נעים הליכות, חברותי, קשוב, עוזר לזולת; לימוד, מוזיקה, ארגון אירועים | חכמה, משכילה, עין טובה, חברותית | 130 |
+| **Fire-air-energetic** | 3 men | Hardworking, sense of humor, funny, happy, ambitious, smiley, family-oriented; fitness, friends, trips | Energetic, joy of life, good heart, steady job; also modest and quiet | 83-92 |
+| **Air-fire-spontaneous** | 7 women | Sociable, optimistic, joy of life, giving, loves to help, family-oriented, smiley; trips, music, volunteering | Optimistic, spontaneous, generous, sensitive, accepting, easygoing, joy of life | 61-95 |
+| **Air-water-sensitive** | 2 women | Strives to progress, gentle, thinks deeply, sensitive, accepting, creative, communicative; reading, drawing, nature | Detailed: deep thinking, gentle, sensitive, communicative, strives to grow | 109-110 |
+| **Air-earth-stable** | 2 women | Optimistic, caring, has aspirations, patient, honest, keeps boundaries; books, sea, sports | Knows what he wants, stable basis, mature, has aspirations | 132-141 |
+| **Earth-air-stable** | 1 man | Rational, hardworking, responsible, pleasant, sociable, attentive, helps others; study, music, organizing events | Smart, educated, sees the good in others, sociable | 130 |
 
-- תכונה אחת יכולה להופיע בכמה סיווגים. למשל, "חרוץ" הופיע גם באש-רוח וגם באדמה-רוח, ו"רגישה" גם ברוח-אש וגם ברוח-מים. לכן לא מסווגים לפי מילה אחת.
-- **אורך:** הכלל הקובע הוא שכרטיס של אדמה הוא קצר (אושר על ידי המשתמשת). שלושת הכרטיסים עם אדמה בדוגמאות ארוכים (130-141 מילים), ולכן הם יוצאי דופן ולא משנים את הכלל.
-- אותו סיווג של נשים נקרא "ספונטני" ברשימת התכונות ו"אנרגטי" ברשימת האורכים.
+- One trait can appear in several classifications. For example, "hardworking" appeared both in fire-air and in earth-air, and "sensitive" both in air-fire and in air-water. So don't classify by a single word.
+- **Length:** the deciding rule is that an earth card is short (confirmed by the user). The three cards with earth in the examples are long (130-141 words), so they are exceptions and don't change the rule.
+- The same classification of women is called "spontaneous" in the list of traits and "energetic" in the list of lengths.
 
-## מה עדיין חסר
+## What is still missing
 
-- הסבר על כל אנרגיה בפני עצמה, ורשימת תכונות מלאה. בדוגמאות יש רק שילובים, ולכן לא תמיד ברור איזו תכונה שייכת לאיזו אנרגיה.
-- דוגמאות לכרטיסים שבהם מים היא האנרגיה הראשית.
-- הדף לשקלול הסימנים, שהתמליל מפנה אליו.
-- אילו אנרגיות מתאימות זו לזו.
-- האם הכללים של התמליל, שמדבר על גברים, זהים לנשים.
-- משפט לא ברור על מים: "וידגיש שחשוב לו המעבר".
+- An explanation of each energy on its own, and a full list of traits. The examples contain only combinations, so it is not always clear which trait belongs to which energy.
+- Examples of cards where water is the primary energy.
+- The page for weighing the signs, which the transcript refers to.
+- Which energies match each other.
+- Whether the rules of the transcript, which talks about men, are the same for women.
+- An unclear sentence about water: "and he will emphasize that the transition is important to him".
