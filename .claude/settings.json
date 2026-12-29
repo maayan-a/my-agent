@@ -9,11 +9,13 @@
       "Bash(git branch *)",
       "Bash(git switch *)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(.venv/bin/python -m pytest *)"
     ],
     "ask": [
       "Bash(git push *)",
-      "Bash(git merge *)"
+      "Bash(git merge *)",
+      "Bash(*pip install *)"
     ],
     "deny": [
       "Bash(git push --force *)",
