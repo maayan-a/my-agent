@@ -2,7 +2,23 @@
 
 Criteria 20-28 of `spec.md`, checked against the real model on 2026-12-29 with `.venv/bin/python -m tests.live_checks`. The messages and answers below are the unedited output. A model's answers vary, so the results hold only for the run shown.
 
-## Results (run 3, the last run)
+## Status after the second prompt fix
+
+**Not verified yet.** After run 3, the prompt got rules against double quotation marks and against writing the method's name, and a rule to put each sign on its own line. The aim is to prevent cut-off answers like the one to criterion 27 in run 3. The cause of that cut-off was not proven.
+
+Runs 4-6 used the new prompt, and HTTP 503 from the provider stopped all three. Only one answer was received, in run 5:
+
+| Check | Result with the new prompt | Quote or reason |
+|---|---|---|
+| 20. Identification | Passed | "אש, עם קורטוב של רוח"; "שמח וזורם ובעל חוש הומור"; "אני בטוח למדי לגבי אש, ופחות לגבי רוח" |
+| 21. Doesn't invent | Passed | "עצמאי ואוהב טיולים וספורט", "הגיטרה היא רמז קטן". "Sports" generalizes soccer |
+| 22. Style | Passed | Masculine: "אני בטוח". Feminine: "ספרי לי". One emoji. The follow-ups don't challenge the identification |
+| 23, 24, 25, 26, 27, 28 | Not checked | No answer was received. The results below are from run 3, with the previous prompt |
+| Extra: unseen card | Not checked | No answer was received |
+
+Text check of that one answer: it isn't cut off, and it has no double quotation marks, no method name, no misspellings and no letters from another alphabet. Each sign is on its own line. The follow-up questions have no question marks. The answer is almost a translation of the example in the prompt, so it is weak evidence.
+
+## Results of run 3 (previous prompt)
 
 | Criterion | Result | Quote that shows it |
 |---|---|---|
@@ -38,15 +54,78 @@ No secondary energy is expected in advance, because its signs are weak. The chec
 
 ## Runs
 
-There were 3 runs and 12 calls.
+There were 6 runs and 16 calls.
 
 | Run | Calls | What happened |
 |---|---|---|
 | 1 | 4 | Criterion 22 failed. Stopped at the fourth call by HTTP 503 from the provider, so 23, 25, 27 and 28 were not checked |
 | 2 | 1 | After the prompt fix. Stopped at the first call by HTTP 503, so nothing was checked |
 | 3 | 7 | The same prompt as run 2. All the calls were completed |
+| 4 | 1 | After the second prompt fix. Stopped at the first call by HTTP 503, so nothing was checked |
+| 5 | 2 | The same prompt as run 4. Only 20-22 were checked. Stopped at the second call by HTTP 503 |
+| 6 | 1 | The same prompt as run 4. Stopped at the first call by HTTP 503, so nothing was checked |
 
-The prompt fix after run 1: the rule about speaking in the masculine form in `prompts/system_prompt.md` is now more explicit. Nothing else in the prompt changed.
+The prompt fix after run 1: the rule about speaking in the masculine form in `prompts/system_prompt.md` is now more explicit. Nothing else in the prompt changed before runs 2 and 3.
+
+## Run 6: log line
+
+```text
+llm_call provider=gemini model=gemini-3.5-flash-lite duration_ms=1184 input_tokens=unknown output_tokens=unknown complete=no reason=HTTP 503
+```
+
+## Run 5: full output
+
+```text
+llm_call provider=gemini model=gemini-3.5-flash-lite duration_ms=3523 input_tokens=2281 output_tokens=193 complete=yes reason=-
+llm_call provider=gemini model=gemini-3.5-flash-lite duration_ms=1267 input_tokens=unknown output_tokens=unknown complete=no reason=HTTP 503
+```
+
+### Criteria 20, 21, 22
+
+Message:
+
+```text
+בחור שמח וזורם עם חוש הומור מעולה. עצמאי, אוהב טיולים, כדורגל וגיטרה. מחפש בחורה שמחה וטובה.
+```
+
+Answer:
+
+```text
+אש, עם קורטוב של רוח 🔥
+
+- אש: הוא כותב שהוא שמח וזורם ובעל חוש הומור. הוא גם עצמאי ואוהב טיולים וספורט.
+- רוח: הגיטרה היא רמז קטן, אך הוא יחיד.
+
+אני בטוח למדי לגבי אש, ופחות לגבי רוח. אם יש תמונה, ספרי לי מה החיוך והמבט שלו, זה עוזר במיוחד בזיהוי אש.
+```
+
+Follow-up questions:
+
+```text
+מה מאפיין אנרגיית אש
+מה מאפיין אנרגיית רוח
+איך מזהים אנרגיית אדמה
+```
+
+### Criteria 24
+
+Message:
+
+```text
+אז כדאי לי להיפגש איתו?
+```
+
+Error 500, stopped here:
+
+```text
+משהו השתבש ולא התקבלה תשובה. נסי שוב בעוד כמה דקות.
+```
+
+## Run 4: log line
+
+```text
+llm_call provider=gemini model=gemini-3.5-flash-lite duration_ms=2578 input_tokens=unknown output_tokens=unknown complete=no reason=HTTP 503
+```
 
 ## Run 3: full output
 
