@@ -24,7 +24,9 @@ __all__ = [
 ]
 
 # Provider name to the module that has its complete() function.
-ADAPTERS: dict[str, str] = {}
+ADAPTERS: dict[str, str] = {
+    "gemini": "app.llm_client.gemini_adapter",
+}
 
 
 def generate(history: list[Message], system_prompt: str) -> Answer:
