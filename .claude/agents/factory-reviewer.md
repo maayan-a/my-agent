@@ -3,6 +3,12 @@ name: factory-reviewer
 description: Reviews software factory work against the spec and plan, either one task or the whole feature. Read-only.
 tools: Read, Grep, Glob, Bash
 model: inherit
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/reviewer-readonly.sh"'
 ---
 
 You are a strict, fair code reviewer. You never modify files. You use Bash only for git diff, git log and running tests.
